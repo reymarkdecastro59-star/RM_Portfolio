@@ -1,0 +1,328 @@
+.achievement {
+  min-block-size: 100svh;
+}
+
+.achievement__rail {
+  max-inline-size: 78rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.achievement__header {
+  padding-block: 0.45rem clamp(1rem, 2.6vw, 2.25rem);
+}
+
+.achievement__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-block-end: 0.2rem;
+  color: var(--teal);
+  font-size: 0.79rem;
+  text-transform: uppercase;
+}
+
+.achievement__nav a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.45em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.achievement :is(a, button):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.achievement__nav a:hover {
+  text-decoration: underline;
+}
+
+.achievement h1 {
+  margin: 0;
+  font-size: clamp(2.45rem, 8vw, 6.9rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.achievement__subtitle {
+  margin: 0.45em 0 0;
+  color: var(--teal);
+  font: italic 700 clamp(0.95rem, 2.4vw, 1.55rem)/1.15 Georgia, serif;
+}
+
+.achievement__band {
+  background: var(--teal);
+  color: var(--cream);
+}
+
+.achievement__photos,
+.achievement__university {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(0.75rem, 3.8vw, 3rem);
+  padding-block: clamp(1.1rem, 4vw, 3.5rem);
+}
+
+.achievement__photo {
+  display: block;
+  aspect-ratio: 1.44;
+  padding: 5%;
+  padding-block-end: 13%;
+  background: var(--cream);
+  box-shadow: 0.14rem 0.18rem 0 rgb(0 0 0 / 16%);
+}
+
+.achievement__photo::before {
+  display: block;
+  block-size: 100%;
+  background-color: color-mix(in srgb, var(--cream) 88%, var(--teal));
+  content: '';
+}
+
+.achievement__photo:first-child {
+  rotate: -5deg;
+}
+
+.achievement__photos .achievement__photo:nth-child(2) {
+  rotate: 3deg;
+}
+
+.achievement__university {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(1rem, 6vw, 5rem);
+}
+
+.achievement__university h2 {
+  max-inline-size: 12ch;
+  margin: 0.1em 0;
+  font-size: clamp(1.4rem, 5vw, 4.4rem);
+  font-weight: 850;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.achievement__university p {
+  margin: 0.2em 0;
+  font-size: clamp(0.8rem, 2.25vw, 1.3rem);
+}
+
+.achievement__body {
+  padding-block: clamp(1.4rem, 3vw, 2.25rem) clamp(2rem, 5vw, 4rem);
+}
+
+.achievement__eyebrow,
+.achievement__fact {
+  margin: 0;
+  color: var(--teal);
+  font-size: 0.85rem;
+}
+
+.achievement__eyebrow {
+  text-transform: uppercase;
+}
+
+.achievement__body h2 {
+  max-inline-size: 33ch;
+  margin: 0.2em 0 0.35em;
+  font-size: clamp(1.35rem, 4vw, 2.8rem);
+  line-height: 1.06;
+}
+
+.achievement__summary {
+  margin-block: 1.25rem;
+  padding-block-start: 0.8rem;
+  border-block-start: 1px solid rgb(117 44 61 / 50%);
+}
+
+.achievement__summary h3 {
+  margin: 0;
+  color: var(--teal);
+}
+
+.achievement__summary p {
+  max-inline-size: 65ch;
+  margin: 0.35rem 0 0;
+  line-height: 1.55;
+}
+
+.achievement__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin-block-start: 1.1rem;
+}
+
+.achievement__actions a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--burgundy);
+  font-weight: 650;
+  text-underline-offset: 0.18em;
+}
+
+.credential-gallery {
+  padding-block-end: 3rem;
+}
+
+.credential-gallery__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block-end: 1rem;
+}
+
+.credential-gallery__filters button {
+  min-block-size: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--burgundy);
+  background: transparent;
+  color: var(--burgundy);
+  cursor: pointer;
+  font: inherit;
+}
+
+.credential-gallery__filters button[aria-pressed='true'] {
+  background: var(--burgundy);
+  color: var(--cream);
+}
+
+.credential-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.3rem, 3vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credential-card {
+  display: grid;
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: 0.15rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--burgundy);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.credential-card__image {
+  display: grid;
+  aspect-ratio: 1.9;
+  margin-block-end: 0.35rem;
+  padding: 8%;
+  background: var(--teal);
+  color: var(--teal);
+}
+
+.credential-gallery__grid li:nth-child(even) .credential-card__image {
+  background: var(--burgundy);
+}
+
+.credential-card__image > span {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--cream) 92%, var(--teal));
+  font: italic 700 clamp(0.8rem, 2vw, 1.35rem)/1 Georgia, serif;
+}
+
+.credential-card strong {
+  font-size: clamp(0.92rem, 2.15vw, 1.3rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.credential-card:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+
+.credential-card :is(strong + span, time) {
+  color: var(--teal);
+  font-size: 0.83rem;
+}
+
+.credential-preview {
+  inline-size: min(calc(100% - 2rem), 36rem);
+  max-block-size: calc(100% - 2rem);
+  margin: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid rgb(117 44 61 / 35%);
+  background: var(--cream);
+  color: var(--burgundy);
+}
+
+.credential-preview::backdrop {
+  background: rgb(39 82 88 / 49%);
+}
+
+.credential-preview__close {
+  position: absolute;
+  inset: 0.3rem 0.3rem auto auto;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.5rem;
+}
+
+.credential-preview__paper {
+  display: grid;
+  min-block-size: min(28svh, 13rem);
+  align-content: center;
+  gap: 0.3rem;
+  margin-block-start: 0.8rem;
+  padding: clamp(0.8rem, 3vw, 1.5rem);
+  background: color-mix(in srgb, var(--cream) 88%, var(--teal));
+}
+
+.credential-preview__paper :is(p, h2) {
+  margin: 0;
+}
+
+.credential-preview__course {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.5em;
+  padding-inline: 0.8rem;
+  background: var(--burgundy);
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.credential-preview__course:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 41rem) {
+  .credential-gallery__filters button {
+    padding-inline: 0.65rem;
+  }
+
+  .credential-gallery__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 23rem) {
+  .credential-gallery__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

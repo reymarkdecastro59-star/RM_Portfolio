@@ -1,0 +1,93 @@
+html[data-page='archive'] #root {
+  min-block-size: 100svh;
+  background-color: #f2e8d2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  html[data-page='portfolio'] .projects__archive-link,
+  html[data-page='archive'] #root {
+    view-transition-name: archive-paper;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-group(archive-paper) {
+    animation-duration: 640ms;
+    animation-timing-function: cubic-bezier(0.44, 0.05, 0.25, 1);
+  }
+
+  ::view-transition-group(archive-paper) {
+    z-index: 1;
+  }
+
+  ::view-transition-image-pair(archive-paper) {
+    overflow: clip;
+    background-color: #f2e8d2;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(archive-paper),
+  ::view-transition-new(archive-paper) {
+    mix-blend-mode: normal;
+  }
+
+  html[data-page='archive']::view-transition-new(root),
+  html[data-page='portfolio']::view-transition-new(root) {
+    animation: none;
+  }
+
+  html[data-page='archive']::view-transition-old(root) {
+    z-index: 1;
+    animation: archive-backdrop-away 640ms linear both;
+  }
+
+  html[data-page='archive']::view-transition-old(archive-paper) {
+    animation: archive-button-away 640ms linear both;
+  }
+
+  html[data-page='archive']::view-transition-new(archive-paper) {
+    animation: archive-content-in 640ms linear both;
+  }
+
+  html[data-page='portfolio']::view-transition-old(root) {
+    animation: none;
+    opacity: 0;
+  }
+
+  html[data-page='portfolio']::view-transition-old(archive-paper) {
+    animation: archive-content-away 640ms linear both;
+  }
+
+  html[data-page='portfolio']::view-transition-new(archive-paper) {
+    animation: archive-button-in 640ms linear both;
+  }
+}
+
+@keyframes archive-backdrop-away {
+  0%, 74% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes archive-button-away {
+  0% { opacity: 1; }
+  18%, 100% { opacity: 0; }
+}
+
+@keyframes archive-content-in {
+  0%, 62% { opacity: 0; }
+  96%, 100% { opacity: 1; }
+}
+
+@keyframes archive-content-away {
+  0% { opacity: 1; }
+  28%, 100% { opacity: 0; }
+}
+
+@keyframes archive-button-in {
+  0%, 80% { opacity: 0; }
+  100% { opacity: 1; }
+}

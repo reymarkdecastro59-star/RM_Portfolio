@@ -1,0 +1,228 @@
+.case-study {
+  --study-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  max-inline-size: 76rem;
+  margin-inline: auto;
+}
+
+.case-study__header,
+.case-study__body {
+  padding-inline: var(--study-gutter);
+}
+
+.case-study__header {
+  padding-block: 0.5rem 1.25rem;
+}
+
+.case-study__header nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.case-study__header nav a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  color: var(--teal);
+  font-size: clamp(0.72rem, 1.25vw, 0.9rem);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.case-study a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.case-study a:hover {
+  text-decoration: underline;
+}
+
+.case-study h1 {
+  margin: 0.1em 0 0;
+  font-size: clamp(2.6rem, 11vw, 8.5rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.case-study__header p {
+  margin: 0.6em 0 0;
+  font: italic 650 clamp(1rem, 2.25vw, 1.55rem)/1.3 Georgia, serif;
+}
+
+.case-study__cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-block-size: clamp(11rem, 32vw, 27rem);
+  align-content: center;
+  overflow: hidden;
+  margin: 0;
+  padding: 2rem var(--study-gutter);
+  background: #131b34;
+  color: var(--cream);
+}
+
+.case-study__cover img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  object-position: right center;
+}
+
+.case-study__cover p {
+  max-inline-size: 20ch;
+  margin: 0;
+  font-size: clamp(1.45rem, 5vw, 3.8rem);
+  font-weight: 750;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.case-study__cover--artwork p {
+  inline-size: 46%;
+}
+
+.case-study__cover figcaption {
+  position: absolute;
+  inset: auto var(--study-gutter) 0.65rem auto;
+  font-size: clamp(0.65rem, 1.2vw, 0.85rem);
+  text-transform: uppercase;
+}
+
+.case-study__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding-block: 1.25rem;
+}
+
+.case-study__facts dt {
+  margin-block-end: 0.25em;
+  color: var(--teal);
+  font-size: 0.8rem;
+}
+
+.case-study__facts dd,
+.case-study__block :is(h3, p) {
+  margin: 0;
+}
+
+.case-study__block {
+  border-block-start: 1px solid var(--burgundy);
+  padding-block: clamp(1rem, 3vw, 2.2rem);
+}
+
+.case-study__block h2 {
+  margin: 0;
+  font-size: clamp(1.65rem, 4.35vw, 3.25rem);
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.case-study__block p {
+  color: var(--teal);
+  font-size: clamp(0.9rem, 1.65vw, 1.15rem);
+  line-height: 1.55;
+}
+
+.case-study__split {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 1rem clamp(1.25rem, 5vw, 4rem);
+}
+
+.case-study__stack,
+.case-study__flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-study__stack li {
+  padding: 0.55em 0.75em;
+  background: var(--burgundy);
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.case-study__flow {
+  margin-block-end: 1rem;
+  padding: 0.9rem;
+  border-inline-end: 0.25rem solid var(--burgundy);
+  background: var(--teal);
+}
+
+.case-study__flow li {
+  flex: 1 1 8rem;
+  padding: 0.75rem 0.5rem;
+  background: var(--cream);
+  text-align: center;
+}
+
+.case-study__features {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-study__features li {
+  border-block-start: 1px solid rgb(117 44 61 / 35%);
+  padding-block: 0.7rem;
+}
+
+.case-study__features h3 {
+  font-size: clamp(1.05rem, 2.3vw, 1.6rem);
+}
+
+.case-study__features p {
+  margin-block-start: 0.2em;
+}
+
+.case-study__next {
+  background: var(--burgundy);
+  color: var(--cream);
+}
+
+.case-study__next a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.4rem, 4vw, 3.5rem) var(--study-gutter);
+  color: inherit;
+  font-size: clamp(2rem, 8vw, 6rem);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.case-study__next a:focus-visible {
+  outline-offset: -6px;
+}
+
+.case-study__next small {
+  display: block;
+  margin-block-end: 0.45em;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 38rem) {
+  .case-study__split {
+    grid-template-columns: 1fr;
+  }
+
+  .case-study__flow li {
+    flex-basis: 6rem;
+  }
+}

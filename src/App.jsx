@@ -1,10 +1,10 @@
 import { Contact } from './sections/Contact.jsx'
 import { IntroAboutTransition } from './sections/IntroAboutTransition.jsx'
 
-export function App() {
+export function App({ playOpening }) {
   return (
-    <main>
-      <IntroAboutTransition />
+    <main id="top">
+      <IntroAboutTransition playOpening={playOpening} />
       <Contact />
     </main>
   )

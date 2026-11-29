@@ -37,6 +37,55 @@
   overflow: clip;
 }
 
+.intro-about--active .projects__opener {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  min-block-size: 0;
+  visibility: hidden;
+}
+
+.intro-about--active .projects__stack span {
+  visibility: hidden;
+}
+
+.intro-about--active .projects {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: transparent;
+  visibility: hidden;
+}
+
+.intro-about--active .projects__featured {
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.intro-about--active .projects__featured > .projects__label {
+  display: none;
+}
+
+.intro-about--active .projects__ribbon {
+  clip-path: inset(0 0 0 100%);
+}
+
+.intro-about--active .projects__paper > * {
+  opacity: 0;
+}
+
+.intro-about--active .projects__archive-link {
+  visibility: hidden;
+}
+
+.intro-about--active .intro-about__sheet {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
 .intro-about--active .intro-about__incoming {
   position: absolute;
   z-index: 1;

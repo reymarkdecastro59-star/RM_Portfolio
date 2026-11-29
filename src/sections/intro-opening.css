@@ -1,0 +1,49 @@
+.intro--opening {
+  --opening-reveal: 0;
+}
+
+.intro--opening .intro__foreground {
+  filter: opacity(var(--opening-reveal));
+  pointer-events: none;
+}
+
+.intro-opening {
+  position: absolute;
+  inset: 0;
+  color: var(--burgundy);
+  font-size: min(11.5cqw, 21cqh);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.intro-opening__curtain {
+  --opening-edge: 0%;
+
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  clip-path: inset(0 0 0 var(--opening-edge));
+}
+
+.intro-opening__word {
+  position: absolute;
+  inset: auto 4% 7.5%;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.intro-opening__letter {
+  transform: translateY(calc(-100cqh - 1em));
+}
+
+.intro-opening__roller {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  inline-size: 1em;
+  block-size: 1em;
+  place-items: center;
+  opacity: 0;
+}

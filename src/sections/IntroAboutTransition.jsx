@@ -2,7 +2,13 @@ import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { About } from './About.jsx'
+import { Beyond } from './Beyond.jsx'
 import { Intro } from './Intro.jsx'
+import { Projects, ProjectsOpener } from './Projects.jsx'
+import { TechStack } from './TechStack.jsx'
+import { addProjectHand } from './projectHand.js'
+import { addProjectsRoll } from './projectsRoll.js'
+import { addStackReveal } from './stackReveal.js'
 import './intro-about-transition.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -13,15 +19,25 @@ const INTRO_FADE_LEAD_IN = 0.1
 const INTRO_FADE_END = 0.215
 const TEAL_AT_LEAD_IN_END = 39
 const SCENE_DURATION = 1
+const PROJECTS_ROLL_START = INTRO_FADE_LEAD_IN + SCENE_DURATION + 0.25
+const PROJECTS_ROLL_DURATION = 0.9
+const PROJECT_HAND_START = PROJECTS_ROLL_START + PROJECTS_ROLL_DURATION + 0.18
+const PROJECT_HAND_DURATION = 0.95
+const STACK_START = PROJECT_HAND_START + PROJECT_HAND_DURATION + 0.1
+const STACK_DURATION = 0.84
+const STACK_END = STACK_START + STACK_DURATION
+const BEYOND_START = STACK_END + 0.24
+const BEYOND_DURATION = 0.72
+const STAGE_DURATION = BEYOND_START + BEYOND_DURATION
 
-function scrollToAboutFrame(trigger) {
+function scrollToFrame(trigger, label) {
   // Round up so pixel-based scrolling reaches the reveal keyframe.
-  const progress = trigger.animation.labels['horizontal-about'] / trigger.animation.duration()
+  const progress = trigger.animation.labels[label] / trigger.animation.duration()
   trigger.scroll(Math.ceil(trigger.start + (trigger.end - trigger.start) * progress))
   ScrollTrigger.update()
 }
 
-export function IntroAboutTransition() {
+export function IntroAboutTransition({ playOpening }) {
   const stageRef = useRef(null)
   const triggerRef = useRef(null)
 
@@ -31,7 +47,7 @@ export function IntroAboutTransition() {
 
     event.preventDefault()
     if (window.location.hash !== '#about') window.history.pushState(null, '', '#about')
-    scrollToAboutFrame(trigger)
+    scrollToFrame(trigger, 'horizontal-about')
     stageRef.current.querySelector('#about-title').focus({ preventScroll: true })
   }
 
@@ -42,7 +58,12 @@ export function IntroAboutTransition() {
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const intro = stage.querySelector('.intro')
       const foreground = stage.querySelector('.intro__foreground')
+      const sheet = stage.querySelector('.intro-about__sheet')
       const incoming = stage.querySelector('.intro-about__incoming')
+      const opener = stage.querySelector('.projects__opener')
+      const featured = stage.querySelector('.projects')
+      const stack = stage.querySelector('.tech-stack')
+      const beyond = stage.querySelector('.beyond')
       const about = stage.querySelector('.about')
       const label = stage.querySelector('.about__label')
       const heading = stage.querySelector('.about__title')
@@ -57,6 +78,10 @@ export function IntroAboutTransition() {
       foreground.inert = false
       about.inert = true
       pieces.inert = true
+      opener.inert = true
+      featured.inert = true
+      stack.inert = true
+      beyond.inert = true
 
       // Layout offsets stay untransformed when ScrollTrigger refreshes.
       const headingCenter = (word, axis) => axis === 'x'
@@ -76,10 +101,16 @@ export function IntroAboutTransition() {
       })
 
       function syncInteractivity(progress) {
-        const sceneTime = progress * (SCENE_DURATION + INTRO_FADE_LEAD_IN) - INTRO_FADE_LEAD_IN
+        const time = progress * STAGE_DURATION
+        const sceneTime = time - INTRO_FADE_LEAD_IN
+        const rolling = time >= PROJECTS_ROLL_START
         foreground.inert = sceneTime >= 0
-        about.inert = sceneTime < 0.12
-        pieces.inert = sceneTime < 0.88
+        about.inert = sceneTime < 0.12 || rolling
+        pieces.inert = sceneTime < 0.88 || rolling
+        opener.inert = !rolling || time >= PROJECT_HAND_START
+        featured.inert = time < PROJECT_HAND_START + PROJECT_HAND_DURATION * 0.48 || time >= STACK_START
+        stack.inert = time < STACK_END || time >= BEYOND_START
+        beyond.inert = time < STAGE_DURATION
       }
 
       const timeline = gsap.timeline({
@@ -88,12 +119,17 @@ export function IntroAboutTransition() {
           trigger: stage,
           pin: true,
           start: 'top top',
-          end: () => '+=' + Math.round(stage.clientHeight * 1.65 * (SCENE_DURATION + INTRO_FADE_LEAD_IN)),
+          end: () => '+=' + Math.round(stage.clientHeight * 1.65 * STAGE_DURATION),
           scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: ({ progress }) => syncInteractivity(progress),
-          onRefresh: ({ progress }) => syncInteractivity(progress),
+          onRefresh: ({ progress }) => {
+            syncInteractivity(progress)
+            for (const section of [stack, beyond]) {
+              section.tabIndex = section.scrollHeight > section.clientHeight ? 0 : -1
+            }
+          },
         },
       })
 
@@ -131,26 +167,56 @@ export function IntroAboutTransition() {
           yPercent: TEAL_AT_LEAD_IN_END, duration: INTRO_FADE_LEAD_IN, ease: 'power1.in',
         }, 0)
 
+      addProjectsRoll(timeline, {
+        stage, sheet, about, opener,
+        at: PROJECTS_ROLL_START,
+        duration: PROJECTS_ROLL_DURATION,
+      })
+      addProjectHand(timeline, {
+        stage, opener, featured,
+        at: PROJECT_HAND_START,
+        duration: PROJECT_HAND_DURATION,
+      })
+      addStackReveal(timeline, { featured, stack, at: STACK_START, duration: STACK_DURATION })
+      timeline
+        .set(beyond, { visibility: 'visible' }, BEYOND_START)
+        .to(beyond, { '--curtain-x': '0%', duration: BEYOND_DURATION }, BEYOND_START)
+        .addLabel('beyond', STAGE_DURATION)
+
       const trigger = timeline.scrollTrigger
       triggerRef.current = trigger
       ScrollTrigger.refresh()
 
-      function restoreAboutHash() {
+      function restoreSectionHash() {
         if (window.location.hash === '#about') {
-          scrollToAboutFrame(trigger)
+          scrollToFrame(trigger, 'horizontal-about')
+        } else if (window.location.hash === '#projects') {
+          scrollToFrame(trigger, 'the-work')
+        } else if (window.location.hash === '#featured-projects') {
+          scrollToFrame(trigger, 'featured-projects')
+        } else if (window.location.hash === '#tech-stack') {
+          scrollToFrame(trigger, 'tech-stack')
+        } else if (window.location.hash === '#beyond') {
+          scrollToFrame(trigger, 'beyond')
         }
       }
 
-      restoreAboutHash()
-      window.addEventListener('hashchange', restoreAboutHash)
+      restoreSectionHash()
+      window.addEventListener('hashchange', restoreSectionHash)
 
       return () => {
-        window.removeEventListener('hashchange', restoreAboutHash)
+        window.removeEventListener('hashchange', restoreSectionHash)
         triggerRef.current = null
         stage.classList.remove('intro-about--active')
         foreground.inert = false
         about.inert = false
         pieces.inert = false
+        opener.inert = false
+        featured.inert = false
+        stack.inert = false
+        stack.removeAttribute('tabindex')
+        beyond.inert = false
+        beyond.removeAttribute('tabindex')
       }
     })
 
@@ -159,10 +225,16 @@ export function IntroAboutTransition() {
 
   return (
     <div className="intro-about" ref={stageRef}>
-      <Intro onExplore={handleExplore} />
-      <div className="intro-about__incoming">
-        <About />
+      <Intro onExplore={handleExplore} playOpening={playOpening} />
+      <div className="intro-about__sheet">
+        <div className="intro-about__incoming">
+          <About />
+        </div>
       </div>
+      <ProjectsOpener />
+      <Projects />
+      <TechStack />
+      <Beyond />
     </div>
   )
 }

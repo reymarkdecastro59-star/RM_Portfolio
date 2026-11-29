@@ -1,9 +1,30 @@
+import './contact.css'
+
 export function Contact() {
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <div className="contact__content">
-        <h2 id="contact-title">Contact</h2>
-        <p>Contact details will be added in the closing section.</p>
+      <header className="contact__hero contact__rail">
+        <p className="contact__label">06 — Contact</p>
+        <h2 className="contact__title" id="contact-title">
+          Until <span>next <em>time</em></span>
+        </h2>
+      </header>
+
+      <div className="contact__panel">
+        <div className="contact__details contact__rail">
+          <h3>Have something in mind?</h3>
+          <p>For project inquiries and collaborations.</p>
+          <a className="contact__cta" href="https://github.com/reymarkdecastro59-star">
+            Get in touch on GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <footer className="contact__footer">
+          <div className="contact__footer-inner contact__rail">
+            <small>© {new Date().getFullYear()} Reymark De Castro</small>
+            <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          </div>
+        </footer>
       </div>
     </section>
   )

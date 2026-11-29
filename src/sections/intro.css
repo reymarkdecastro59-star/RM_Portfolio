@@ -53,6 +53,8 @@
 
 .intro__ideas {
   inset: 8% auto auto 2.8cqw;
+  /* Tight tracking lets the last glyph extend past the text's advance width. */
+  padding-inline-end: 0.08em;
   background: linear-gradient(11deg, var(--burgundy) 25%, var(--teal) 26% 59%, var(--burgundy) 60%);
   background-clip: text;
   color: transparent;
