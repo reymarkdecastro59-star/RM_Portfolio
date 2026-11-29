@@ -1,0 +1,132 @@
+.intro-about--active {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  block-size: 100vh;
+  block-size: 100dvh;
+}
+
+.intro-about--active .intro {
+  --cream-progress: 0;
+}
+
+.intro-about--active .intro::before {
+  inset-block-start: -100%;
+  block-size: 200%;
+  /* A taller path keeps the curve continuous where it crosses the top edge. */
+  --lift: calc(var(--cream-progress) * 0.5%);
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(59% - 63 * var(--lift)),
+    90% calc(59% - 48 * var(--lift)), 80% calc(61% - 38 * var(--lift)),
+    70% calc(64.5% - 35 * var(--lift)), 60% calc(69% - 34 * var(--lift)),
+    50% calc(73.5% - 32 * var(--lift)), 40% calc(77% - 33 * var(--lift)),
+    30% calc(79.5% - 32 * var(--lift)), 20% calc(80.5% - 30 * var(--lift)),
+    10% calc(81% - 30 * var(--lift)), 0 calc(80.5% - 30 * var(--lift))
+  );
+  clip-path: shape(
+    from 0 0, line to 100% 0, line to 100% calc(59% - 63 * var(--lift)),
+    curve to 48% calc(74% - 35 * var(--lift))
+      with 76% calc(57.5% - 33 * var(--lift)) / 66% calc(68% - 32 * var(--lift)),
+    curve to 0 calc(80.5% - 30 * var(--lift))
+      with 33% calc(79% - 34 * var(--lift)) / 18% calc(82% - 30 * var(--lift)),
+    close
+  );
+}
+
+.intro-about--active .intro__foreground {
+  overflow: clip;
+}
+
+.intro-about--active .intro-about__incoming {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 -100%;
+  background: var(--teal);
+  clip-path: polygon(0 29.5%, 15% 30%, 28% 29.8%, 40% 27%, 52% 23%, 64% 17%, 77% 12%, 89% 9%, 100% 8%, 100% 100%, 0 100%);
+  clip-path: shape(from 0 29.5%, curve to 48% 25.5% with 14% 29.5% / 29% 32%, curve to 100% 8% with 66% 19.5% / 81% 8%, line to 100% 100%, line to 0 100%, close);
+  pointer-events: none;
+}
+
+.intro-about--active .about {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 50%;
+  min-block-size: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.intro-about--active .about__label,
+.intro-about--active .about__title,
+.intro-about--active .about__tagline,
+.intro-about--active .about__pieces {
+  position: absolute;
+  margin: 0;
+}
+
+.intro-about--active .about__label {
+  inset: 64% auto auto var(--gutter);
+}
+
+.intro-about--active .about__title {
+  inset: 72% auto auto var(--gutter);
+  display: flex;
+  gap: 0.24em;
+  white-space: nowrap;
+}
+
+.intro-about--active .about__tagline {
+  inset: 83% auto auto var(--gutter);
+}
+
+.intro-about--active .about__pieces {
+  inset: 21% auto auto 50%;
+  inline-size: min(64%, 44rem);
+  block-size: 64%;
+  min-block-size: 0;
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.intro-about--active .about__pieces:not([inert]) {
+  pointer-events: auto;
+}
+
+@media (max-width: 48rem) {
+  .intro-about--active .intro::before {
+    clip-path: polygon(
+      0 0, 100% 0, 100% calc(58.5% - 47 * var(--lift)),
+      84% calc(59% - 40 * var(--lift)), 62% calc(62.5% - 28 * var(--lift)),
+      42% calc(68.5% - 21 * var(--lift)), 20% calc(72% - 17 * var(--lift)),
+      0 calc(73% - 15 * var(--lift))
+    );
+    clip-path: shape(
+      from 0 0, line to 100% 0, line to 100% calc(58.5% - 47 * var(--lift)),
+      curve to 0 calc(73% - 15 * var(--lift))
+        with 57% calc(58% - 41 * var(--lift)) / 48% calc(73% - 16 * var(--lift)),
+      close
+    );
+  }
+
+  .intro-about--active .about__title {
+    font-size: clamp(1.55rem, 8.2vw, 3.6rem);
+  }
+
+  .intro-about--active .about__tagline {
+    inset-block-start: calc(72% + clamp(1.55rem, 8.2vw, 3.6rem) + 0.55rem);
+  }
+}
+
+@media (max-height: 36rem) and (orientation: landscape) {
+  .intro-about--active .about__title {
+    font-size: min(6.4vw, 10vh);
+  }
+
+  .intro-about--active .about__tagline {
+    font-size: 1rem;
+  }
+
+  .intro-about--active .about__feedback button {
+    min-block-size: 2rem;
+  }
+}

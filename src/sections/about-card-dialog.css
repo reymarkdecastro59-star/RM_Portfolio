@@ -1,0 +1,115 @@
+html:has(.about-card-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background: var(--teal);
+}
+
+.about-card-dialog {
+  --paper-color: var(--cream);
+  --ink-color: var(--burgundy);
+  inline-size: min(42rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow-x: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: 0 0.6rem 1.4rem #182e3440;
+  color: var(--ink-color);
+  pointer-events: auto;
+}
+
+.about-card-dialog[data-tone='burgundy'] {
+  --paper-color: var(--burgundy);
+  --ink-color: var(--cream);
+}
+
+.about-card-dialog::backdrop {
+  background: rgb(12 32 35 / 32%);
+}
+
+.about-card-dialog__paper {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.5rem;
+  min-block-size: clamp(16rem, 43svh, 27rem);
+  padding: clamp(1.25rem, 4vw, 3.25rem);
+  background: var(--paper-color);
+}
+
+.about-card-dialog__label {
+  margin: 0 2.5rem 0.8em 0;
+  font-size: clamp(0.75rem, 1.4vw, 1rem);
+  text-transform: uppercase;
+}
+
+.about-card-dialog h3 {
+  margin: 0;
+  font-size: clamp(1.65rem, 4.4vw, 3.1rem);
+  line-height: 1.12;
+}
+
+.about-card-dialog__text {
+  max-inline-size: 45ch;
+  margin: 1.1em 0 0;
+  font-size: clamp(0.95rem, 1.9vw, 1.3rem);
+  line-height: 1.55;
+  text-align: justify;
+}
+
+.about-card-dialog button {
+  min-block-size: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.about-card-dialog[open] button:focus-visible {
+  outline: 2px solid var(--ink-color);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.about-card-dialog .about-card-dialog__close {
+  position: absolute;
+  inset: 0.4rem 0.4rem auto auto;
+  inline-size: 2.75rem;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.about-card-dialog__navigation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+
+.about-card-dialog__navigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.45em;
+  padding-inline: 0.5rem;
+}
+
+.about-card-dialog__navigation .about-card-dialog__next {
+  grid-column: 2;
+  justify-self: end;
+}
+
+.about-card-dialog__navigation button:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-card-dialog[open]::backdrop {
+    animation: about-card-copy-in 320ms both;
+  }
+}
+
+@keyframes about-card-copy-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

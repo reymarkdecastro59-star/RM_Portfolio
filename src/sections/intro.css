@@ -1,0 +1,256 @@
+.intro {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  block-size: 100vh;
+  block-size: 100dvh;
+  overflow: clip;
+  background: var(--burgundy);
+  --edge: 4cqw;
+}
+
+.intro::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--cream);
+  clip-path: polygon(0 0, 100% 0, 100% 18%, 90% 18%, 80% 22%, 70% 29%, 60% 38%, 50% 47%, 40% 54%, 30% 59%, 20% 61%, 10% 62%, 0 61%);
+  clip-path: shape(from 0 0, line to 100% 0, line to 100% 18%, curve to 48% 48% with 76% 15% / 66% 36%, curve to 0 61% with 33% 58% / 18% 64%, close);
+  content: '';
+}
+
+.intro__foreground {
+  position: absolute;
+  inset: 0;
+}
+
+.intro__label,
+.intro__contact,
+.intro__note,
+.intro__nameplate,
+.intro__explore,
+.intro__title > *,
+.intro__portrait {
+  position: absolute;
+}
+
+.intro__label {
+  inset: 4% auto auto var(--edge);
+  margin: 0;
+  color: var(--teal);
+  font-size: clamp(0.75rem, 1.35cqw, 1.1rem);
+  font-weight: 600;
+}
+
+.intro__title {
+  margin: 0;
+  font-size: min(14.2cqw, 22.2cqh);
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.intro__ideas {
+  inset: 8% auto auto 2.8cqw;
+  background: linear-gradient(11deg, var(--burgundy) 25%, var(--teal) 26% 59%, var(--burgundy) 60%);
+  background-clip: text;
+  color: transparent;
+}
+
+.intro__title em {
+  inset: 36% auto auto 17.5%;
+  font: italic 700 0.49em Georgia, serif;
+  letter-spacing: -0.065em;
+}
+
+.intro__reality {
+  /* Align the visible letter tops with the cream wave. */
+  inset: calc(61.2% - 0.19em) auto auto var(--edge);
+  color: var(--cream);
+}
+
+.intro__note {
+  inset: 18% auto auto 62.5%;
+  display: grid;
+  gap: 0.15em;
+  max-inline-size: 13cqw;
+  margin: 0;
+  color: var(--teal);
+  font-size: clamp(0.75rem, 1.2cqw, 1.1rem);
+  line-height: 1.12;
+}
+
+.intro__note span {
+  border-bottom: 1px solid currentColor;
+}
+
+.intro__note em {
+  font-family: Georgia, serif;
+  font-weight: 700;
+}
+
+.intro__portrait {
+  z-index: 1;
+  inset: auto -12cqh -22cqh auto;
+  block-size: 146cqh;
+  inline-size: auto;
+  filter: brightness(0.91) sepia(0.13);
+  pointer-events: none;
+}
+
+.intro__nameplate {
+  z-index: 2;
+  inset: auto 9% 8% auto;
+  display: grid;
+  gap: 0.1em;
+  max-inline-size: 44%;
+  padding: 0.55em 1em;
+  transform: rotate(-8deg);
+  background: var(--teal);
+  color: var(--cream);
+  font-size: clamp(0.75rem, 1.4cqw, 1.25rem);
+}
+
+.intro__nameplate strong {
+  font-size: 1.9em;
+  font-weight: 850;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.intro__nameplate::after {
+  position: absolute;
+  inset: 0.5em 0.5em auto auto;
+  inline-size: 0.35em;
+  block-size: 0.35em;
+  border-radius: 50%;
+  background: var(--burgundy);
+  content: '';
+}
+
+.intro__contact,
+.intro__explore {
+  z-index: 3;
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.5em;
+  padding-inline: 1em;
+  color: var(--cream);
+  font-size: clamp(0.8rem, 1.35cqw, 1.125rem);
+  text-decoration: none;
+}
+
+.intro__contact {
+  inset: 2% var(--edge) auto auto;
+  background: var(--teal);
+  font-weight: 700;
+}
+
+.intro__explore {
+  inset: auto auto 4% var(--edge);
+  border: 1px solid currentColor;
+  background: var(--burgundy);
+}
+
+.intro a:hover {
+  text-decoration: underline;
+}
+
+.intro a:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--burgundy);
+}
+
+@media (max-width: 48rem) {
+  .intro {
+    --edge: 5cqw;
+  }
+
+  .intro::before {
+    clip-path: polygon(0 0, 100% 0, 100% 17%, 84% 18%, 62% 25%, 42% 37%, 20% 44%, 0 46%);
+    clip-path: shape(from 0 0, line to 100% 0, line to 100% 17%, curve to 0 46% with 57% 16% / 48% 46%, close);
+  }
+
+  .intro__title {
+    font-size: min(15cqw, 16cqh);
+  }
+
+  .intro__ideas {
+    inset: 13% auto auto var(--edge);
+  }
+
+  .intro__title em {
+    inset: 28% auto auto 15%;
+    font-size: 0.57em;
+  }
+
+  .intro__reality {
+    inset-block-start: calc(46% - 0.22em);
+  }
+
+  .intro__note {
+    inset: max(10.5%, calc(2% + 3.25rem)) var(--edge) auto auto;
+    max-inline-size: 31%;
+  }
+
+  .intro__portrait {
+    inset-block-end: -16cqh;
+    inset-inline-end: -9cqh;
+    block-size: 114cqh;
+  }
+
+  .intro__nameplate {
+    inset: auto 5% 13% auto;
+    max-inline-size: 74%;
+  }
+
+  .intro__nameplate strong {
+    font-size: clamp(1rem, 4.8cqw, 1.75rem);
+  }
+}
+
+@media (max-width: 30rem) {
+  .intro__portrait {
+    z-index: 0;
+    inset-inline-end: -12cqh;
+    block-size: 105cqh;
+  }
+
+  .intro__title > * {
+    z-index: 1;
+  }
+}
+
+@media (max-width: 30rem) and (max-height: 40rem) {
+  .intro__note {
+    inset-inline: 52% auto;
+    max-inline-size: 34%;
+  }
+
+  .intro__nameplate {
+    inset-block-end: 15%;
+  }
+}
+
+@media (min-width: 48.01rem) and (max-height: 32rem) {
+  .intro__note {
+    inset-inline-start: 46%;
+  }
+}
+
+@media (max-width: 48rem) and (max-height: 32rem) and (orientation: landscape) {
+  .intro__note {
+    inset-inline: 40% auto;
+    max-inline-size: min(24%, 10rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .intro__ideas {
+    color: CanvasText;
+    background: none;
+  }
+}
