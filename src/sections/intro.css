@@ -5,7 +5,7 @@
   block-size: 100vh;
   block-size: 100dvh;
   overflow: clip;
-  background: var(--burgundy);
+  background: var(--ink-field);
   --edge: 4cqw;
 }
 
@@ -13,7 +13,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--cream);
+  background: var(--paper-field);
   clip-path: polygon(0 0, 100% 0, 100% 18%, 90% 18%, 80% 22%, 70% 29%, 60% 38%, 50% 47%, 40% 54%, 30% 59%, 20% 61%, 10% 62%, 0 61%);
   clip-path: shape(from 0 0, line to 100% 0, line to 100% 18%, curve to 48% 48% with 76% 15% / 66% 36%, curve to 0 61% with 33% 58% / 18% 64%, close);
   content: '';
@@ -25,7 +25,7 @@
 }
 
 .intro__label,
-.intro__contact,
+.intro__nav,
 .intro__note,
 .intro__nameplate,
 .intro__explore,
@@ -46,7 +46,7 @@
   margin: 0;
   font-size: min(14.2cqw, 22.2cqh);
   font-weight: 850;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--display-tracking);
   line-height: 0.92;
   text-transform: uppercase;
 }
@@ -62,7 +62,7 @@
 
 .intro__title em {
   inset: 36% auto auto 17.5%;
-  font: italic 700 0.49em Georgia, serif;
+  font: italic 700 0.49em var(--font-script);
   letter-spacing: -0.065em;
 }
 
@@ -94,10 +94,10 @@
 
 .intro__portrait {
   z-index: 1;
-  inset: auto -12cqh -22cqh auto;
-  block-size: 146cqh;
+  inset: auto -3cqh 0 auto;
+  block-size: min(81cqh, 62cqw);
   inline-size: auto;
-  filter: brightness(0.91) sepia(0.13);
+  filter: brightness(0.95) sepia(0.07);
   pointer-events: none;
 }
 
@@ -110,6 +110,8 @@
   padding: 0.55em 1em;
   transform: rotate(-8deg);
   background: var(--teal);
+  background-image: var(--paper-grain), var(--teal-surface);
+  box-shadow: var(--paper-edge), var(--paper-rest);
   color: var(--cream);
   font-size: clamp(0.75rem, 1.4cqw, 1.25rem);
 }
@@ -132,6 +134,7 @@
 }
 
 .intro__contact,
+.intro__work,
 .intro__explore {
   z-index: 3;
   display: inline-flex;
@@ -144,8 +147,21 @@
   text-decoration: none;
 }
 
-.intro__contact {
+.intro__nav {
+  z-index: 3;
   inset: 2% var(--edge) auto auto;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.intro__work {
+  border: 1px solid var(--teal);
+  background: var(--cream);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.intro__contact {
   background: var(--teal);
   font-weight: 700;
 }
@@ -158,6 +174,16 @@
 
 .intro a:hover {
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro a {
+    transition: scale 140ms var(--feedback-ease);
+  }
+
+  .intro a:active {
+    scale: 0.97;
+  }
 }
 
 .intro a:focus-visible {
@@ -199,9 +225,8 @@
   }
 
   .intro__portrait {
-    inset-block-end: -16cqh;
-    inset-inline-end: -9cqh;
-    block-size: 114cqh;
+    inset-inline-end: -5cqh;
+    block-size: min(65cqh, 102cqw);
   }
 
   .intro__nameplate {
@@ -217,8 +242,8 @@
 @media (max-width: 30rem) {
   .intro__portrait {
     z-index: 0;
-    inset-inline-end: -12cqh;
-    block-size: 105cqh;
+    inset-inline-end: -7cqh;
+    block-size: 55cqh;
   }
 
   .intro__title > * {

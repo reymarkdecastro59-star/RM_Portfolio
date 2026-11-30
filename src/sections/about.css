@@ -1,7 +1,7 @@
 .about {
   min-block-size: 100svh;
   padding: clamp(2rem, 6vw, 6rem) var(--gutter);
-  background: var(--teal);
+  background: var(--teal-field);
   color: var(--cream);
 }
 
@@ -67,45 +67,95 @@
 }
 
 .about__card {
+  --card-inset: clamp(0.5rem, 1.4vw, 1.15rem);
+  --open-size: clamp(1rem, 2.1vw, 1.65rem);
+
+  position: relative;
   inline-size: 100%;
   block-size: 100%;
   border: 0;
-  box-shadow: 0 0.28rem 0.35rem #182e34a3;
+  box-shadow: var(--paper-edge), var(--paper-rest);
   transform: rotate(var(--piece-angle));
   background: var(--cream);
+  background-image: var(--paper-grain), var(--paper-surface);
   color: var(--burgundy);
   cursor: pointer;
   font: inherit;
+  text-align: start;
 }
 
-.about__piece:nth-child(2) .about__card {
+.about__card[data-tone='burgundy'] {
   background: var(--burgundy);
+  background-image: var(--paper-grain), var(--ink-surface);
   color: var(--cream);
 }
 
-.about__card:hover {
-  box-shadow: 0 0.45rem 0.6rem #182e34d0;
+.about__card:is(:hover, :focus-visible) {
+  box-shadow: var(--paper-edge), var(--paper-raised);
+}
+
+.about__piece:has(.about__card:focus-visible) {
+  z-index: 1;
 }
 
 .about__card[data-expanded-paper] {
   visibility: hidden;
 }
 
+.about__card-number,
+.about__card-open,
+.about__card-mark,
 .about__card-label {
   position: absolute;
-  inset-block-start: 14%;
-  inset-inline-end: 100%;
-  display: grid;
-  padding-inline: 0.7em;
-  color: var(--cream);
-  font-size: clamp(0.75rem, 1.3vw, 1rem);
-  text-align: end;
-  white-space: nowrap;
 }
 
-.about__piece:nth-child(2) .about__card-label {
-  inset-inline: 100% auto;
-  text-align: start;
+.about__card-number {
+  inset: var(--card-inset) auto auto var(--card-inset);
+  font-size: clamp(0.64rem, 1.15vw, 0.85rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.about__card-open {
+  inset: var(--card-inset) var(--card-inset) auto auto;
+  display: grid;
+  inline-size: var(--open-size);
+  block-size: var(--open-size);
+  place-items: center;
+  border: 1px solid currentColor;
+  font-size: calc(var(--open-size) * 0.75);
+  line-height: 1;
+}
+
+.about__card:is(:hover, :focus-visible) .about__card-open {
+  border-color: var(--burgundy);
+  background: var(--burgundy);
+  color: var(--cream);
+}
+
+.about__card[data-tone='burgundy']:is(:hover, :focus-visible) .about__card-open {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--burgundy);
+}
+
+.about__card-label {
+  z-index: 1;
+  inset: calc(var(--card-inset) + var(--open-size) + 0.22rem) var(--card-inset) auto;
+  font-size: clamp(0.75rem, min(1.8vw, 3.4svh), 1.5rem);
+  font-weight: 750;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.about__card-mark {
+  inset: auto var(--card-inset) 13% auto;
+  opacity: 0.25;
+  font: 700 clamp(1.3rem, min(4.2vw, 8svh), 3.75rem)/1 var(--font-script);
+}
+
+.about__card:active .about__card-open {
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 .about__feedback {
@@ -134,14 +184,18 @@
 }
 
 @media (max-width: 48rem) {
-  .about__card-label,
-  .about__piece:nth-child(2) .about__card-label {
-    inset: 0.55em auto auto 0.6em;
-    color: currentColor;
-    text-align: start;
+  .intro-about--active .about__feedback {
+    inset-inline: -10%;
+  }
+}
+
+@media (max-height: 34rem) and (orientation: landscape) {
+  .about__card {
+    --card-inset: clamp(0.4rem, 1.3svh, 0.65rem);
   }
 
-  .about__feedback {
-    inset-inline: -10%;
+  .about__card-label {
+    inset-block-start: var(--card-inset);
+    inset-inline: calc(var(--card-inset) + 1.7em) calc(var(--card-inset) + var(--open-size) + 0.35rem);
   }
 }

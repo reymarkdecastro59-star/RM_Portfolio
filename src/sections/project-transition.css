@@ -3,7 +3,7 @@
     navigation: auto;
   }
 
-  html[data-page='portfolio'].opening-featured-project .projects__archive-link {
+  html[data-page='portfolio']:is(.opening-featured-project, .returning-featured-project) .projects__archive-link {
     view-transition-name: none;
   }
 
@@ -23,6 +23,7 @@
 
   html[data-page='project']::view-transition-image-pair(featured-project-paper) {
     overflow: clip;
+    background-image: var(--paper-grain, none);
     animation: project-paper-color 560ms ease both;
   }
 
@@ -45,11 +46,56 @@
     mix-blend-mode: normal;
     animation: project-opening-in 560ms linear both;
   }
+
+  html.returning-featured-project::view-transition-group(root),
+  html.returning-featured-project::view-transition-group(featured-project-paper) {
+    animation-duration: 430ms;
+    animation-timing-function: cubic-bezier(0.35, 0.05, 0.24, 1);
+  }
+
+  html.returning-featured-project::view-transition-group(featured-project-paper) {
+    z-index: 1;
+  }
+
+  html.returning-featured-project::view-transition-image-pair(featured-project-paper) {
+    overflow: clip;
+    background-image: var(--paper-grain, none);
+    animation: project-paper-return-color 430ms ease-out both;
+  }
+
+  html.returning-featured-project::view-transition-new(root) {
+    animation: none;
+  }
+
+  html.returning-featured-project::view-transition-old(root) {
+    mix-blend-mode: normal;
+    animation: project-return-backdrop 430ms ease-out both;
+  }
+
+  html.returning-featured-project::view-transition-old(featured-project-paper) {
+    mix-blend-mode: normal;
+    animation: project-opening-in 430ms linear reverse both;
+  }
+
+  html.returning-featured-project::view-transition-new(featured-project-paper) {
+    mix-blend-mode: normal;
+    animation: project-card-label-away 430ms linear reverse both;
+  }
+}
+
+@keyframes project-return-backdrop {
+  0%, 9% { opacity: 1; }
+  55%, 100% { opacity: 0; }
 }
 
 @keyframes project-paper-color {
   0%, 14% { background-color: #34636a; }
   60%, 100% { background-color: #f2e8d2; }
+}
+
+@keyframes project-paper-return-color {
+  0%, 8% { background-color: #f2e8d2; }
+  61%, 100% { background-color: #34636a; }
 }
 
 @keyframes project-background-away {
@@ -58,11 +104,11 @@
 }
 
 @keyframes project-card-label-away {
-  0% { opacity: 1; }
-  20%, 100% { opacity: 0; }
+  0%, 8% { opacity: 1; }
+  37%, 100% { opacity: 0; }
 }
 
 @keyframes project-opening-in {
-  0%, 52% { opacity: 0; }
-  95%, 100% { opacity: 1; }
+  0%, 31% { opacity: 0; }
+  84%, 100% { opacity: 1; }
 }

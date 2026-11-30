@@ -20,7 +20,7 @@
 
 .archive h1 {
   margin: 0.05em 0 0;
-  font-size: clamp(2.4rem, 10vw, 7.2rem);
+  font-size: clamp(2.4rem, 9vw, 6.3rem);
   font-weight: 820;
   letter-spacing: -0.04em;
   line-height: 0.96;
@@ -29,7 +29,7 @@
 }
 
 .archive__tagline {
-  margin: 0.28em 0 0.24em;
+  margin: 0.45em 0 0.35em;
   font: italic 700 clamp(1.05rem, 3.2vw, 2.05rem)/1.12 Georgia, serif;
 }
 
@@ -56,7 +56,7 @@
   background: none;
   color: var(--burgundy);
   cursor: pointer;
-  font: 400 clamp(0.75rem, 1.6vw, 1rem)/1.1 system-ui, sans-serif;
+  font: 550 clamp(0.75rem, 1.6vw, 1rem)/1.1 system-ui, sans-serif;
 }
 
 .archive__filters button[aria-pressed='true'] {
@@ -66,7 +66,7 @@
 .archive__filters button[aria-pressed='true']::before {
   position: absolute;
   z-index: -1;
-  inset: 22% 0;
+  inset: 16% 0;
   background: var(--burgundy);
   content: '';
 }
@@ -113,10 +113,24 @@
   text-underline-offset: 0.12em;
 }
 
+.archive__row:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--burgundy) 5%, transparent);
+}
+
 .archive__thumbnail {
-  align-self: start;
+  display: grid;
+  align-self: center;
+  place-items: center;
   aspect-ratio: 1.9;
+  overflow: hidden;
   background: var(--teal);
+  background-image: var(--paper-grain), var(--teal-surface);
+}
+
+.archive__thumbnail img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
 }
 
 .archive__meta,
@@ -125,8 +139,9 @@
 }
 
 .archive__meta {
-  margin: 0 0 0.45em;
+  margin: 0 0 0.35em;
   font-size: clamp(0.68rem, 1.3vw, 0.95rem);
+  font-weight: 600;
 }
 
 .archive__list h2 {
@@ -151,7 +166,7 @@
 
 .archive__empty {
   margin: 0;
-  padding-block: 1.5rem;
+  padding-block: clamp(2rem, 8vw, 5rem);
   border-block: 1px solid var(--burgundy);
   color: var(--teal);
 }

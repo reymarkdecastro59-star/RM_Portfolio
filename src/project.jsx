@@ -2,32 +2,45 @@ import { StrictMode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { caseStudies } from './data/caseStudies.js'
-import { featuredProjects, projectHref } from './data/featuredProjects.js'
+import { projectMedia } from './data/projectMedia.js'
+import { archiveHref, archiveProjectOrder, featuredProjects, projectHref, readArchiveCategory } from './data/featuredProjects.js'
 import { installProjectTransition } from './navigation/projectTransition.js'
 import './styles.css'
 import './sections/case-study.css'
 
-const projectOrder = [...featuredProjects].reverse()
 const params = new URLSearchParams(window.location.search)
 const id = params.get('id')
+const project = archiveProjectOrder.find(project => project.id === id)
+const isFeatured = featuredProjects.includes(project)
+const archiveCategory = readArchiveCategory(params)
+const visibleInArchive = project && (archiveCategory === 'All' || project.category === archiveCategory)
+const featuredReturn = isFeatured ? `?project=${project.id}` : ''
 const projectSources = new Map([
-  ['featured', { href: './index.html#featured-projects', text: 'Back to featured projects' }],
-  ['archive', { href: './archive.html', text: 'Back to archive' }],
+  ['featured', { href: `./index.html${featuredReturn}#featured-projects`, text: 'Back to featured projects' }],
+  ['archive', { href: archiveHref(archiveCategory, visibleInArchive ? project.id : undefined), text: 'Back to archive' }],
   ['research', { href: './research.html', text: 'Back to research' }],
 ])
 const requestedSource = params.get('from')
-const source = projectSources.has(requestedSource) ? requestedSource : 'archive'
+const source = projectSources.has(requestedSource) && (requestedSource !== 'featured' || isFeatured)
+  ? requestedSource
+  : 'archive'
 const backLink = projectSources.get(source)
-const index = projectOrder.findIndex(project => project.id === id)
-const project = projectOrder[index]
 const study = project && caseStudies[project.id]
-const next = projectOrder[(index + 1) % projectOrder.length]
+const media = project && projectMedia[project.id]
+const projectOrder = archiveProjectOrder.filter(item => {
+  if (source === 'featured') return featuredProjects.includes(item)
+  return source !== 'archive' || archiveCategory === 'All' || archiveCategory === item.category
+})
+const index = projectOrder.indexOf(project)
+const next = projectOrder.length > 1 ? projectOrder[(index + 1) % projectOrder.length] : null
 
 if (project) document.title = `${project.name} | Reymark De Castro`
 
 function CaseStudy() {
+  const mobileGallery = media?.mobileGallery
+
   return (
-    <main className="case-study">
+    <main className="case-study" data-project={project.id}>
       <div className="case-study__opening" data-project-source={source}>
         <header className="case-study__header">
           <nav aria-label="Project navigation">
@@ -35,25 +48,29 @@ function CaseStudy() {
           </nav>
           <h1>{project.name}</h1>
           <p>{project.summary}</p>
+          <dl className="case-study__facts">
+            <div><dt>Project type</dt><dd>{study.type}</dd></div>
+            <div><dt>Focus</dt><dd>{study.focus}</dd></div>
+          </dl>
         </header>
 
-        <figure className={`case-study__cover${study.media ? ' case-study__cover--artwork' : ''}`}>
-          {study.media && <img src={study.media.src} alt={study.media.alt} width="1920" height="1080" />}
+        <section className="case-study__cover" aria-label="Project preview">
           <p>{study.headline}</p>
-          {study.media && <figcaption>{study.media.caption}</figcaption>}
-        </figure>
+          {media?.cover && <ProjectScreenshot image={media.cover} priority />}
+        </section>
       </div>
 
       <div className="case-study__body">
-        <dl className="case-study__facts">
-          <div><dt>Project type</dt><dd>{study.type}</dd></div>
-          <div><dt>Focus</dt><dd>{study.focus}</dd></div>
-        </dl>
         <section className="case-study__block">
           <h2>Built with</h2>
-          <ul className="case-study__stack">
-            {study.stack.map(technology => <li key={technology}>{technology}</li>)}
-          </ul>
+          <dl className="case-study__stack">
+            {Object.entries(study.stack).map(([area, technologies]) => (
+              <div key={area}>
+                <dt>{area}</dt>
+                <dd>{technologies.join(' · ')}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
         <section className="case-study__block case-study__split">
           <h2>Why I built it</h2>
@@ -74,19 +91,62 @@ function CaseStudy() {
             ))}
           </ol>
         </section>
-        <section className="case-study__block case-study__split">
-          <h2>The reality</h2>
-          <p>{study.outcome}</p>
+        <section className="case-study__block">
+          <div className="case-study__split">
+            <h2>The reality</h2>
+            <div>
+              <p>{study.outcome}</p>
+              {study.links?.length > 0 && (
+                <ul className="case-study__links" aria-label="Project links">
+                  {study.links.map(({ label, href }) => (
+                    <li key={href}><a href={href}>{label} <span aria-hidden="true">↗</span></a></li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+          {media?.gallery.length > 0 && (
+            <div className="case-study__gallery">
+              {media.gallery.map(image => <ProjectScreenshot key={image.src} image={image} />)}
+            </div>
+          )}
+          {mobileGallery && (
+            <section className="case-study__mobile" aria-labelledby={mobileGallery.id}>
+              <h3 id={mobileGallery.id}>{mobileGallery.title}</h3>
+              <div className="case-study__gallery">
+                {mobileGallery.images.map(image => <ProjectScreenshot key={image.src} image={image} />)}
+              </div>
+            </section>
+          )}
         </section>
       </div>
 
       <footer className="case-study__next">
-        <a href={projectHref(next.id, source)}>
-          <span><small>Next project</small><strong>{next.name}</strong></span>
+        <a href={next ? projectHref(next.id, source, archiveCategory) : backLink.href}>
+          {next
+            ? <span><small>Next project</small><strong>{next.name}</strong></span>
+            : <strong>{backLink.text}</strong>}
           <span aria-hidden="true">↗</span>
         </a>
       </footer>
     </main>
+  )
+}
+
+function ProjectScreenshot({ image, priority = false }) {
+  return (
+    <figure className="case-study__screenshot">
+      <img
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
+        decoding="async"
+      />
+      <figcaption>{image.caption}</figcaption>
+    </figure>
   )
 }
 

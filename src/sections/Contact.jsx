@@ -12,11 +12,17 @@ export function Contact() {
 
       <div className="contact__panel">
         <div className="contact__details contact__rail">
-          <h3>Have something in mind?</h3>
-          <p>For project inquiries and collaborations.</p>
-          <a className="contact__cta" href="https://github.com/reymarkdecastro59-star">
-            Get in touch on GitHub <span aria-hidden="true">↗</span>
-          </a>
+          <div>
+            <h3>Have something in mind?</h3>
+            <p>For project inquiries and collaborations.</p>
+            <a className="contact__cta" href="https://github.com/reymarkdecastro59-star">
+              Get in touch on GitHub <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <nav className="contact__index" aria-label="Portfolio sections">
+            <a href="#featured-projects">Featured projects <span aria-hidden="true">↗</span></a>
+            <a href="#beyond">Beyond the code <span aria-hidden="true">↗</span></a>
+          </nav>
         </div>
 
         <footer className="contact__footer">

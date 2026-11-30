@@ -59,6 +59,7 @@
 
 .achievement__band {
   background: var(--teal);
+  background-image: var(--paper-grain), var(--teal-surface);
   color: var(--cream);
 }
 
@@ -74,17 +75,42 @@
 .achievement__photo {
   display: block;
   aspect-ratio: 1.44;
+  margin: 0;
   padding: 5%;
   padding-block-end: 13%;
   background: var(--cream);
-  box-shadow: 0.14rem 0.18rem 0 rgb(0 0 0 / 16%);
+  background-image: var(--paper-grain), var(--paper-surface);
+  box-shadow: var(--paper-edge), var(--paper-rest);
 }
 
-.achievement__photo::before {
+.achievement__photo img {
   display: block;
+  inline-size: 100%;
   block-size: 100%;
-  background-color: color-mix(in srgb, var(--cream) 88%, var(--teal));
-  content: '';
+  object-fit: cover;
+}
+
+.achievement__photo--certificate img {
+  object-fit: contain;
+}
+
+@media (max-width: 42rem) {
+  .achievement__photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .achievement__photo--certificate {
+    grid-column: 1 / -1;
+    inline-size: min(100%, 25rem);
+    justify-self: center;
+    aspect-ratio: auto;
+    padding: 0.6rem 0.6rem 0.85rem;
+  }
+
+  .achievement__photo--certificate img {
+    block-size: auto;
+  }
 }
 
 .achievement__photo:first-child {
@@ -98,12 +124,18 @@
 .achievement__university {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: clamp(1rem, 6vw, 5rem);
+  padding-block: clamp(1.1rem, 3.2vw, 2.75rem);
+}
+
+.achievement__university .achievement__photo {
+  inline-size: min(100%, 22rem);
+  justify-self: center;
 }
 
 .achievement__university h2 {
   max-inline-size: 12ch;
   margin: 0.1em 0;
-  font-size: clamp(1.4rem, 5vw, 4.4rem);
+  font-size: clamp(1.35rem, 4.3vw, 3.8rem);
   font-weight: 850;
   line-height: 0.95;
   text-transform: uppercase;
@@ -134,6 +166,7 @@
   margin: 0.2em 0 0.35em;
   font-size: clamp(1.35rem, 4vw, 2.8rem);
   line-height: 1.06;
+  text-wrap: balance;
 }
 
 .achievement__summary {
@@ -174,11 +207,27 @@
   padding-block-end: 3rem;
 }
 
+.credential-gallery__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+  margin-block-end: 1.2rem;
+  padding-block-end: 0.9rem;
+  border-block-end: 1px solid rgb(117 44 61 / 35%);
+}
+
 .credential-gallery__filters {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-block-end: 1rem;
+}
+
+.credential-gallery__count {
+  margin: 0 0 0 auto;
+  color: var(--teal);
+  font-size: 0.85rem;
 }
 
 .credential-gallery__filters button {
@@ -220,23 +269,34 @@
 }
 
 .credential-card__image {
+  position: relative;
   display: grid;
   aspect-ratio: 1.9;
   margin-block-end: 0.35rem;
   padding: 8%;
   background: var(--teal);
+  background-image: var(--paper-grain), var(--teal-surface);
+  box-shadow: var(--paper-edge), var(--paper-rest);
   color: var(--teal);
 }
 
 .credential-gallery__grid li:nth-child(even) .credential-card__image {
-  background: var(--burgundy);
+  background-color: var(--burgundy);
+  background-image: var(--paper-grain), var(--ink-surface);
 }
 
-.credential-card__image > span {
+.credential-card__image > span:first-child {
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--cream) 92%, var(--teal));
   font: italic 700 clamp(0.8rem, 2vw, 1.35rem)/1 Georgia, serif;
+}
+
+.credential-card__open {
+  position: absolute;
+  inset: 5% 4% auto auto;
+  color: var(--cream);
+  line-height: 1;
 }
 
 .credential-card strong {
@@ -262,6 +322,8 @@
   padding: clamp(1rem, 4vw, 2rem);
   border: 1px solid rgb(117 44 61 / 35%);
   background: var(--cream);
+  background-image: var(--paper-grain), var(--paper-surface);
+  box-shadow: var(--paper-overlay);
   color: var(--burgundy);
 }
 
@@ -287,13 +349,19 @@
   min-block-size: min(28svh, 13rem);
   align-content: center;
   gap: 0.3rem;
-  margin-block-start: 0.8rem;
+  margin-block: 0.8rem 1.15rem;
   padding: clamp(0.8rem, 3vw, 1.5rem);
+  border: 1px solid rgb(117 44 61 / 24%);
   background: color-mix(in srgb, var(--cream) 88%, var(--teal));
 }
 
 .credential-preview__paper :is(p, h2) {
   margin: 0;
+}
+
+.credential-preview__paper h2 {
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 .credential-preview__course {

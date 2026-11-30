@@ -3,6 +3,21 @@
   --burgundy: #752c3d;
   --teal: #34636a;
   --gutter: clamp(1.25rem, 5vw, 5rem);
+  --font-display: system-ui, sans-serif;
+  --font-script: Georgia, serif;
+  --display-tracking: -0.043em;
+  --paper-grain: url('./assets/paper-grain.png');
+  --paper-surface: linear-gradient(132deg, color-mix(in oklch, var(--cream) 88%, white), var(--cream) 65%, color-mix(in oklch, var(--cream) 94%, var(--burgundy)));
+  --teal-surface: linear-gradient(145deg, color-mix(in oklch, var(--teal) 91%, var(--cream)), var(--teal) 57%, color-mix(in oklch, var(--teal) 87%, black));
+  --ink-surface: linear-gradient(151deg, color-mix(in oklch, var(--burgundy) 95%, var(--cream)), var(--burgundy) 58%, color-mix(in oklch, var(--burgundy) 90%, black));
+  --paper-field: var(--paper-surface) var(--cream);
+  --teal-field: var(--teal-surface) var(--teal);
+  --ink-field: var(--ink-surface) var(--burgundy);
+  --paper-edge: inset 0 1px 0 rgb(255 255 255 / 24%), inset 0 -1px 0 rgb(25 28 29 / 14%);
+  --paper-rest: 0 2px 2px rgb(28 27 35 / 15%), 0 6px 11px rgb(28 27 35 / 14%);
+  --paper-raised: 0 3px 4px rgb(28 27 35 / 19%), 0 10px 17px rgb(28 27 35 / 20%);
+  --paper-overlay: 0 4px 9px rgb(10 25 27 / 20%), 0 20px 36px rgb(10 25 27 / 30%);
+  --feedback-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
 }
 
 * {
@@ -11,7 +26,8 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-display);
   color: var(--burgundy);
   background-color: var(--cream);
+  background-image: var(--paper-grain), var(--paper-surface);
 }
