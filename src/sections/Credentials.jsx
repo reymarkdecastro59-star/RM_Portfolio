@@ -22,10 +22,9 @@ function CredentialPreview({ credential, onClose }) {
       <p className="achievement__eyebrow">Certificate overview</p>
       <div className="credential-preview__paper">
         <p>{credential.issuer}</p>
-        <p>Course completion</p>
         <h2 id="credential-preview-title">{credential.title}</h2>
+        <p>Completed <CredentialDate date={credential.completed} /></p>
       </div>
-      <p>Completed <CredentialDate date={credential.completed} /></p>
       <a className="credential-preview__course" href={credential.courseHref}>
         View course <span aria-hidden="true">↗</span>
       </a>
@@ -46,12 +45,17 @@ export function Credentials() {
 
   return (
     <section className="credential-gallery achievement__rail" aria-label="Certificates and courses">
-      <div className="credential-gallery__filters" role="group" aria-label="Filter courses by category">
-        {credentialCategories.map(option => (
-          <button key={option} type="button" aria-pressed={option === category} onClick={() => setCategory(option)}>
-            {option}
-          </button>
-        ))}
+      <div className="credential-gallery__toolbar">
+        <div className="credential-gallery__filters" role="group" aria-label="Filter courses by category">
+          {credentialCategories.map(option => (
+            <button key={option} type="button" aria-pressed={option === category} onClick={() => setCategory(option)}>
+              {option}
+            </button>
+          ))}
+        </div>
+        <p className="credential-gallery__count" role="status">
+          {visible.length} {visible.length === 1 ? 'course' : 'courses'}
+        </p>
       </div>
       {visible.length ? (
         <ul className="credential-gallery__grid">
@@ -65,7 +69,10 @@ export function Credentials() {
                   setSelected(credential)
                 }}
               >
-                <span className="credential-card__image" aria-hidden="true"><span>{credential.issuer}</span></span>
+                <span className="credential-card__image" aria-hidden="true">
+                  <span>{credential.issuer}</span>
+                  <span className="credential-card__open">↗</span>
+                </span>
                 <strong>{credential.title}</strong>
                 <span>{credential.issuer}</span>
                 <CredentialDate date={credential.completed} />
@@ -73,7 +80,7 @@ export function Credentials() {
             </li>
           ))}
         </ul>
-      ) : <p role="status">No courses in this category.</p>}
+      ) : <p>No courses in this category.</p>}
       {selected && <CredentialPreview credential={selected} onClose={closePreview} />}
     </section>
   )

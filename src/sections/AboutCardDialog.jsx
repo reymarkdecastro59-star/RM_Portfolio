@@ -7,11 +7,10 @@ function prefersReducedMotion() {
 
 function paperPose(dialog, source) {
   const card = source.getBoundingClientRect()
-  const panel = dialog.getBoundingClientRect()
-  const x = card.left + card.width / 2 - panel.left - panel.width / 2
-  const y = card.top + card.height / 2 - panel.top - panel.height / 2
+  const x = card.left + card.width / 2 - dialog.offsetLeft - dialog.offsetWidth / 2
+  const y = card.top + card.height / 2 - dialog.offsetTop - dialog.offsetHeight / 2
   const tilt = getComputedStyle(source).getPropertyValue('--piece-angle').trim() || '0deg'
-  return `translate(${x}px, ${y}px) rotate(${tilt}) scale(${source.offsetWidth / panel.width}, ${source.offsetHeight / panel.height})`
+  return `translate(${x}px, ${y}px) rotate(${tilt}) scale(${source.offsetWidth / dialog.offsetWidth}, ${source.offsetHeight / dialog.offsetHeight})`
 }
 
 export function AboutCardDialog({ piece, index, count, source, onClose, onNavigate }) {
@@ -24,12 +23,12 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
   const returnRef = useRef(null)
 
   useLayoutEffect(() => () => {
-    returnRef.current?.cancel()
+    returnRef.current?.animation.cancel()
   }, [])
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
-    returnRef.current?.cancel()
+    returnRef.current?.animation.cancel()
     returnRef.current = null
 
     if (!dialog.open) {
@@ -45,12 +44,12 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
     const animation = dialog.animate([
       { transform: paperPose(dialog, source) },
       { transform: 'none' },
-    ], { duration: 460, easing: 'cubic-bezier(0.22, 0.72, 0.26, 1)' })
+    ], { duration: 310, easing: 'cubic-bezier(0.22, 0.72, 0.26, 1)' })
 
     liftRef.current = animation
     const copy = [...paperRef.current.children].map(child => child.animate(
       [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 220, delay: 140, fill: 'backwards' },
+      { duration: 155, delay: 70, fill: 'backwards' },
     ))
 
     return () => {
@@ -59,28 +58,61 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
     }
   }, [source, index, count])
 
-  async function exchangePaper(step) {
-    if (returnRef.current) return
+  async function returnPaper(action) {
+    const dialog = dialogRef.current
+    const request = returnRef.current
+    if (request?.target === 'close') return
+    const target = action === 'close'
+      ? 'close'
+      : Math.min(count - 1, Math.max(0, (request?.target ?? index) + action))
+
     if (prefersReducedMotion()) {
-      onNavigate(step)
+      request?.animation.cancel()
+      returnRef.current = null
+      if (target === 'close') dialog.close()
+      else if (target !== index) onNavigate(target - index)
       return
     }
 
-    const dialog = dialogRef.current
+    if (request) {
+      request.target = target
+      return
+    }
+
+    const from = getComputedStyle(dialog).transform
+    const destination = paperPose(dialog, source)
     liftRef.current?.cancel()
     const returning = dialog.animate([
-      { transform: 'none' },
-      { transform: paperPose(dialog, source) },
-    ], { duration: 280, easing: 'ease-in-out', fill: 'forwards' })
+      { transform: from },
+      { transform: destination },
+    ], { duration: 165, easing: 'ease-in-out', fill: 'forwards' })
 
-    returnRef.current = returning
+    const pending = { animation: returning, target }
+    returnRef.current = pending
     const copy = [...paperRef.current.children].map(child => child.animate(
-      [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 100, fill: 'forwards' },
+      [{ opacity: getComputedStyle(child).opacity }, { opacity: 0 }],
+      { duration: 75, fill: 'forwards' },
     ))
-    await returning.finished.catch(() => {})
-    copy.forEach(effect => effect.cancel())
-    if (dialog.open && returnRef.current === returning) onNavigate(step)
+    try {
+      await returning.finished
+    } catch {
+      return
+    } finally {
+      copy.forEach(effect => effect.cancel())
+    }
+    if (!dialog.open || returnRef.current !== pending) return
+    if (pending.target === 'close') {
+      dialog.close()
+    } else if (pending.target !== index) {
+      onNavigate(pending.target - index)
+    } else {
+      returnRef.current = null
+      returning.cancel()
+      liftRef.current = dialog.animate(
+        [{ transform: destination }, { transform: 'none' }],
+        { duration: 235, easing: 'ease-out' },
+      )
+    }
   }
 
   return (
@@ -90,6 +122,10 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
       ref={dialogRef}
       aria-labelledby="about-card-title"
       onClose={onClose}
+      onCancel={event => {
+        event.preventDefault()
+        returnPaper('close')
+      }}
     >
       <div className="about-card-dialog__paper" ref={paperRef}>
         <button
@@ -97,7 +133,7 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
           ref={closeRef}
           type="button"
           aria-label="Close About card"
-          onClick={() => dialogRef.current.close()}
+          onClick={() => returnPaper('close')}
         >
           ×
         </button>
@@ -108,7 +144,7 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
         </div>
         <div className="about-card-dialog__navigation">
           {index > 0 && (
-            <button ref={previousButtonRef} type="button" onClick={() => exchangePaper(-1)}>
+            <button ref={previousButtonRef} type="button" onClick={() => returnPaper(-1)}>
               <span aria-hidden="true">←</span> Previous
             </button>
           )}
@@ -117,7 +153,7 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
               className="about-card-dialog__next"
               ref={nextButtonRef}
               type="button"
-              onClick={() => exchangePaper(1)}
+              onClick={() => returnPaper(1)}
             >
               Next <span aria-hidden="true">→</span>
             </button>

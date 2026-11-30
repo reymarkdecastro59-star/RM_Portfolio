@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
-import portrait from '../assets/reymark-portrait.webp'
-import compactPortrait from '../assets/reymark-portrait-540.webp'
+import portrait from '../assets/reymark-intro-suit.webp'
+import compactPortrait from '../assets/reymark-intro-suit-480.webp'
 import { IntroOpening } from './IntroOpening.jsx'
 import './intro.css'
 
-export function Intro({ onExplore, playOpening }) {
+export function Intro({ onExplore, onWork, playOpening }) {
   const [opening, setOpening] = useState(playOpening)
   const finishOpening = useCallback(() => setOpening(false), [])
 
@@ -13,7 +13,10 @@ export function Intro({ onExplore, playOpening }) {
       {opening && <IntroOpening onFinish={finishOpening} />}
       <div className="intro__foreground">
         <p className="intro__label">Personal Portfolio</p>
-        <a className="intro__contact" href="#contact">Contact</a>
+        <nav className="intro__nav" aria-label="Portfolio sections">
+          <a className="intro__work" href="#featured-projects" onClick={onWork}>Work</a>
+          <a className="intro__contact" href="#contact">Contact</a>
+        </nav>
 
         <h1 className="intro__title" id="intro-title">
           <span className="intro__ideas">Ideas</span>{' '}
@@ -29,11 +32,11 @@ export function Intro({ onExplore, playOpening }) {
         <img
           className="intro__portrait"
           src={portrait}
-          srcSet={`${compactPortrait} 540w, ${portrait} 872w`}
-          sizes="(max-width: 480px) 59dvh, (max-width: 768px) 64dvh, 82dvh"
-          width="872"
-          height="1548"
-          alt="Portrait of Reymark De Castro"
+          srcSet={`${compactPortrait} 480w, ${portrait} 864w`}
+          sizes="(max-width: 480px) 35dvh, (max-width: 768px) 41dvh, min(51dvh, 39vw)"
+          width="864"
+          height="1370"
+          alt="Reymark De Castro in a suit and tie"
           fetchPriority="high"
         />
 
