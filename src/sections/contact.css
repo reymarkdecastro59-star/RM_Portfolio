@@ -94,7 +94,19 @@
 .contact__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  column-gap: 0.95rem;
+  margin-block-start: 0.35rem;
+}
+
+.contact__links a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.35em;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .contact__cta {
@@ -110,11 +122,6 @@
   font-weight: 800;
   text-decoration: none;
   text-transform: uppercase;
-}
-
-.contact__cta--profile {
-  background: transparent;
-  color: var(--cream);
 }
 
 .contact__index a {
