@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { caseStudies } from './data/caseStudies.js'
@@ -27,10 +27,9 @@ const source = projectSources.has(requestedSource) && (requestedSource !== 'feat
 const backLink = projectSources.get(source)
 const study = project && caseStudies[project.id]
 const media = project && projectMedia[project.id]
-const projectOrder = archiveProjectOrder.filter(item => {
-  if (source === 'featured') return featuredProjects.includes(item)
-  return source !== 'archive' || archiveCategory === 'All' || archiveCategory === item.category
-})
+const projectOrder = source === 'featured'
+  ? featuredProjects
+  : archiveProjectOrder.filter(item => source !== 'archive' || archiveCategory === 'All' || archiveCategory === item.category)
 const index = projectOrder.indexOf(project)
 const next = projectOrder.length > 1 ? projectOrder[(index + 1) % projectOrder.length] : null
 
@@ -38,6 +37,13 @@ if (project) document.title = `${project.name} | Reymark De Castro`
 
 function CaseStudy() {
   const mobileGallery = media?.mobileGallery
+  const previewDialog = useRef(null)
+  const [preview, setPreview] = useState(null)
+
+  function openScreenshot(image) {
+    setPreview(image)
+    previewDialog.current.showModal()
+  }
 
   return (
     <main className="case-study" data-project={project.id}>
@@ -56,7 +62,7 @@ function CaseStudy() {
 
         <section className="case-study__cover" aria-label="Project preview">
           <p>{study.headline}</p>
-          {media?.cover && <ProjectScreenshot image={media.cover} priority />}
+          {media?.cover && <ProjectScreenshot image={media.cover} priority onOpen={openScreenshot} />}
         </section>
       </div>
 
@@ -73,7 +79,7 @@ function CaseStudy() {
           </dl>
         </section>
         <section className="case-study__block case-study__split">
-          <h2>Why I built it</h2>
+          <h2>Why this project exists</h2>
           <p>{study.why}</p>
         </section>
         <section className="case-study__block">
@@ -107,14 +113,14 @@ function CaseStudy() {
           </div>
           {media?.gallery.length > 0 && (
             <div className="case-study__gallery">
-              {media.gallery.map(image => <ProjectScreenshot key={image.src} image={image} />)}
+              {media.gallery.map(image => <ProjectScreenshot key={image.src} image={image} onOpen={openScreenshot} />)}
             </div>
           )}
           {mobileGallery && (
             <section className="case-study__mobile" aria-labelledby={mobileGallery.id}>
               <h3 id={mobileGallery.id}>{mobileGallery.title}</h3>
               <div className="case-study__gallery">
-                {mobileGallery.images.map(image => <ProjectScreenshot key={image.src} image={image} />)}
+                {mobileGallery.images.map(image => <ProjectScreenshot key={image.src} image={image} onOpen={openScreenshot} />)}
               </div>
             </section>
           )}
@@ -129,11 +135,24 @@ function CaseStudy() {
           <span aria-hidden="true">↗</span>
         </a>
       </footer>
+
+      <dialog
+        className="case-study__image-dialog"
+        aria-label="Full-size project screenshot"
+        ref={previewDialog}
+        onClose={event => { if (!event.currentTarget.open) setPreview(null) }}
+      >
+        <header>
+          {preview?.caption}
+          <form method="dialog"><button type="submit">Close</button></form>
+        </header>
+        {preview && <img src={preview.src} width={preview.width} height={preview.height} alt={preview.alt} />}
+      </dialog>
     </main>
   )
 }
 
-function ProjectScreenshot({ image, priority = false }) {
+function ProjectScreenshot({ image, priority = false, onOpen }) {
   return (
     <figure className="case-study__screenshot">
       <img
@@ -145,7 +164,12 @@ function ProjectScreenshot({ image, priority = false }) {
         fetchPriority={priority ? 'high' : undefined}
         decoding="async"
       />
-      <figcaption>{image.caption}</figcaption>
+      <figcaption>
+        <span>{image.caption}</span>
+        <button type="button" onClick={() => onOpen(image)} aria-label={`Enlarge screenshot: ${image.caption}`}>
+          Enlarge screenshot
+        </button>
+      </figcaption>
     </figure>
   )
 }
@@ -160,7 +184,7 @@ function MissingProject() {
 }
 
 const root = createRoot(document.getElementById('root'))
-installProjectTransition('project')
+installProjectTransition()
 
 flushSync(() => root.render(
   <StrictMode>

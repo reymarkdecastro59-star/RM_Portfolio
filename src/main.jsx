@@ -8,7 +8,7 @@ import './styles.css'
 
 const root = createRoot(document.getElementById('root'))
 const playOpening = consumeOpeningVisit()
-installProjectTransition('portfolio')
+installProjectTransition()
 
 // The returning paper target must exist before the browser captures its first frame.
 flushSync(() => root.render(

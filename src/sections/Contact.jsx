@@ -2,7 +2,7 @@ import './contact.css'
 
 export function Contact() {
   return (
-    <section className="contact" id="contact" aria-labelledby="contact-title">
+    <section className="contact" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
       <header className="contact__hero contact__rail">
         <p className="contact__label">06 — Contact</p>
         <h2 className="contact__title" id="contact-title">
@@ -16,7 +16,7 @@ export function Contact() {
             <h3>Have something in mind?</h3>
             <p>For project inquiries and collaborations.</p>
             <a className="contact__cta" href="https://github.com/reymarkdecastro59-star">
-              Get in touch on GitHub <span aria-hidden="true">↗</span>
+              View GitHub profile <span aria-hidden="true">↗</span>
             </a>
           </div>
           <nav className="contact__index" aria-label="Portfolio sections">

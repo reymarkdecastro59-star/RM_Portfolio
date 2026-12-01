@@ -8,8 +8,8 @@ const transitionRenderGate = {
   transformIndexHtml: {
     order: 'post',
     handler(html) {
-      if (!/data-page="(?:portfolio|archive|project)"/.test(html)) return html
-      return html.replace('<script type="module" crossorigin', '<script type="module" blocking="render" crossorigin')
+      if (!/data-(?:page|achievement)="/.test(html)) return html
+      return html.replaceAll('<script type="module" crossorigin', '<script type="module" blocking="render" crossorigin')
     },
   },
 }

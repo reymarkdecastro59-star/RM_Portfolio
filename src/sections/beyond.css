@@ -1,199 +1,185 @@
 .beyond {
-  background: var(--teal-field);
+  --beyond-label-size: clamp(0.75rem, 1.1vw, 0.8125rem);
+  --beyond-label-gap: 0.65rem;
+  --beyond-entry-pad: clamp(1rem, 2vw, 1.6rem);
+  padding-block: clamp(3rem, 7vw, 7rem);
+  /* Stack and Beyond share the solid teal .editorial-field in App. */
+  background: transparent;
   color: var(--cream);
 }
 
-.intro-about--active .beyond {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  overflow: auto;
-  visibility: hidden;
-}
-
-.intro-about--active .beyond:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: -4px;
-}
-
-.intro-about--active .beyond__inner {
-  min-block-size: 100%;
-}
-
 .beyond__inner {
-  display: flex;
-  min-block-size: 100svh;
-  max-inline-size: 96rem;
-  flex-direction: column;
-  gap: clamp(1.5rem, 4svh, 3.25rem);
+  max-inline-size: 94rem;
   margin-inline: auto;
-  padding: clamp(1.75rem, 4vw, 4rem) var(--gutter);
+  padding-inline: var(--gutter);
+}
+
+.beyond__header {
+  padding-block-end: clamp(1.5rem, 3vw, 2.75rem);
+  border-block-end: 1px solid rgb(242 232 210 / 42%);
 }
 
 .beyond__label {
-  margin: 0 0 0.55rem;
-  font-size: clamp(0.8rem, 1.4vw, 1rem);
+  margin: 0 0 var(--beyond-label-gap);
+  font-size: var(--beyond-label-size);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.beyond__header > .beyond__label {
+  margin-block-end: clamp(0.9rem, 1.5vw, 1.4rem);
 }
 
 .beyond__title {
   margin: 0;
-  font-size: clamp(2.8rem, 8.6vw, 7.5rem);
+  font-size: clamp(3rem, 9.2vw, 8.65rem);
   font-weight: 850;
-  line-height: 0.88;
-  letter-spacing: -0.035em;
+  line-height: 0.94;
+  letter-spacing: -0.065em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .beyond__title em {
-  display: block;
-  margin-block-start: 0.12em;
-  font: italic 700 0.67em/0.95 Georgia, serif;
+  display: inline-block;
+  max-inline-size: 100%;
+  padding-inline-end: 0.18em;
+  padding-block-end: 0.06em;
+  font: italic 500 0.67em/1.1 var(--font-script);
   letter-spacing: -0.06em;
   text-transform: none;
 }
 
 .beyond__content {
   display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  align-content: center;
-  align-items: center;
-  gap: clamp(1.25rem, 6.5vw, 6rem);
+  grid-template-columns: minmax(0, 1.31fr) minmax(0, 0.69fr);
+  align-items: start;
+  gap: clamp(1.5rem, 7vw, 7rem);
+  padding-block-start: clamp(1.5rem, 4vw, 3.75rem);
 }
 
-.beyond__research {
-  padding: clamp(0.55rem, 1vw, 1rem);
-  background: var(--cream);
-  background-image: var(--paper-grain), var(--paper-surface);
-  box-shadow: var(--paper-edge), var(--paper-rest);
-  color: var(--burgundy);
+.beyond__content > * {
+  min-inline-size: 0;
 }
 
 .beyond__link {
-  position: relative;
-  display: block;
+  color: inherit;
   text-decoration: none;
-}
-
-.beyond__link:hover h3 {
-  text-decoration: underline;
-  text-underline-offset: 0.13em;
+  -webkit-tap-highlight-color: rgb(242 232 210 / 20%);
 }
 
 .beyond__link:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: 4px;
+  outline: 3px solid currentColor;
+  outline-offset: 6px;
 }
 
-.beyond__arrow {
-  position: absolute;
-  inset-inline-end: 0.25rem;
-  inset-block-start: 50%;
-  translate: 0 -50%;
-  font-size: clamp(1rem, 2.6vw, 1.8rem);
+.beyond__research {
+  display: block;
+  max-inline-size: 100%;
+  padding: clamp(0.55rem, 1.5vw, 1rem);
+  margin: 0;
+  background: var(--cream);
+  box-shadow: var(--paper-edge), var(--paper-rest);
+  color: var(--burgundy);
+  /* The lead owns transforms on this GSAP target. */
 }
 
-.beyond__research .beyond__arrow {
-  inset-inline-end: 0.25rem;
-}
-
-.beyond__research-caption {
-  position: relative;
-  padding: clamp(0.56rem, 1.1vw, 0.85rem) 0.45rem 0.45rem;
-}
-
-.beyond__research-caption :is(h3, p) {
-  padding-inline-end: 2rem;
+.beyond__research:focus-visible {
+  outline-color: var(--cream);
 }
 
 .beyond__research-cover {
   display: block;
   inline-size: 100%;
-  block-size: clamp(7rem, 26svh, 17rem);
-  border: 1px solid rgb(47 93 101 / 24%);
-  background: color-mix(in srgb, var(--cream) 88%, var(--teal));
-  object-fit: cover;
-  object-position: center 36%;
+  block-size: auto;
 }
 
-.beyond__research h3,
+.beyond__research-caption,
+.beyond__entry {
+  position: relative;
+  padding-block: var(--beyond-entry-pad);
+  padding-inline: 0 2.5rem;
+}
+
+.beyond__research-caption {
+  padding-block-end: 0.5rem;
+}
+
+.beyond__research-caption h3,
 .beyond__entry h3 {
-  margin: 0;
-  font-size: clamp(1.15rem, 2.8vw, 2.35rem);
-  font-weight: 820;
-  line-height: 1.05;
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.45rem, 2.9vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.beyond__research-caption p:not(.beyond__label),
-.beyond__entry p:not(.beyond__label) {
-  margin: 0.42rem 0 0;
-  font-size: clamp(0.82rem, 1.4vw, 1.04rem);
+.beyond__research-caption p:last-of-type,
+.beyond__entry p:last-of-type {
+  margin: 0;
+  max-inline-size: 43ch;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.beyond__index {
+  margin-block-start: clamp(0.5rem, 4vw, 3.5rem);
+  border-block-start: 1px solid rgb(242 232 210 / 42%);
 }
 
 .beyond__entry {
-  padding: clamp(0.8rem, 2.4svh, 1.55rem) 2.5rem clamp(0.8rem, 2.4svh, 1.55rem) 0.65rem;
-  border-block-start: 1px solid rgb(242 232 210 / 55%);
-  color: inherit;
+  display: block;
+  min-block-size: 44px;
+  border-block-end: 1px solid rgb(242 232 210 / 42%);
 }
 
-.beyond__entry .beyond__arrow {
-  inset-inline-end: 0.65rem;
+.beyond__arrow {
+  position: absolute;
+  /* Keep the arrow beside the first title line, even when copy wraps. */
+  inset-block-start: calc(var(--beyond-entry-pad) + var(--beyond-label-size) * 1.35 + var(--beyond-label-gap));
+  inset-inline-end: 0.15rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  pointer-events: none;
 }
 
-.beyond__content .beyond__label {
-  margin-block-end: 0.35rem;
-  font-size: clamp(0.7rem, 1.2vw, 0.83rem);
-  font-weight: 600;
+.beyond__link:is(:hover, :focus-visible) h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 0.055em;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: auto;
 }
 
-.beyond__entry:is(:hover, :focus-visible) {
-  background: rgb(242 232 210 / 8%);
+@media (prefers-reduced-motion: no-preference) {
+  .beyond__arrow {
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .beyond__link:focus-visible .beyond__arrow {
+    transform: translate(0.15em, -0.15em);
+  }
 }
 
-.beyond__entry:last-child {
-  border-block-end: 1px solid rgb(242 232 210 / 55%);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .beyond__link:hover .beyond__arrow {
+    transform: translate(0.15em, -0.15em);
+  }
 }
 
-@media (max-width: 42rem) {
+@media (max-width: 48rem) {
   .beyond__content {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .beyond__research-cover {
-    block-size: clamp(6rem, 22svh, 12rem);
-  }
-}
-
-@media (max-width: 22rem) and (orientation: portrait) {
-  .beyond__inner {
-    gap: 1rem;
-    padding-block: 1rem;
-  }
-
-  .beyond__content {
-    gap: 1rem;
-  }
-
-  .beyond__research-cover {
-    block-size: max(5.25rem, 18svh);
-  }
-}
-
-@media (max-height: 34rem) and (orientation: landscape) {
-  .beyond__inner {
-    gap: 0.85rem;
-    padding-block: 1rem;
-  }
-
-  .beyond__title {
-    font-size: clamp(2rem, 8svh, 3.25rem);
-  }
-
-  .beyond__content {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  }
-
-  .beyond__research-cover {
-    block-size: 19svh;
+  .beyond__index {
+    margin-block-start: 0.25rem;
   }
 }

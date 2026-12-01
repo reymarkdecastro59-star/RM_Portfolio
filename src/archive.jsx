@@ -85,7 +85,7 @@ function Archive() {
 }
 
 const root = createRoot(document.getElementById('root'))
-installProjectTransition('archive')
+installProjectTransition()
 
 flushSync(() => root.render(
   <StrictMode>

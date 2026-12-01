@@ -1,6 +1,6 @@
 # Reymark De Castro · Portfolio
 
-A static portfolio built with React, Vite, plain CSS, and GSAP ScrollTrigger. This milestone includes the Introduction, the shared scroll transition, and the interactive About cards. The Contact section is a placeholder for a later phase.
+A static portfolio built with React, Vite, CSS, and GSAP ScrollTrigger. It includes an interactive About section, featured projects and an archive, individual case studies, a technology inventory, education and research, course certificates, and contact through GitHub.
 
 ## Run locally
 
@@ -12,6 +12,10 @@ npm run dev
 ```
 
 To check the production output, run `npm run build` and then `npm run preview`. Vite writes the site to `dist/` with relative asset URLs so it can be hosted at a root path or under a repository path.
+
+## Deploy
+
+Configure the static host to run `npm run build` and publish `dist/`. The build produces separate HTML entry points for the portfolio, archive, case studies, research, education, and course certificates.
 
 ## Where to make changes
 

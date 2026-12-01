@@ -29,6 +29,10 @@ export function IntroOpening({ onFinish }) {
       if (window.scrollY !== 0) onFinish()
     }
 
+    function handlePointer(event) {
+      if (event.target.closest('.intro__nav a, .intro__explore')) onFinish()
+    }
+
     function handleKey(event) {
       if (event.key === 'Escape') onFinish()
     }
@@ -42,6 +46,7 @@ export function IntroOpening({ onFinish }) {
     window.addEventListener('pageshow', handlePageShow)
     preference.addEventListener('change', onFinish)
     intro.addEventListener('focusin', onFinish)
+    intro.addEventListener('pointerdown', handlePointer)
 
     return () => {
       window.removeEventListener('scroll', handleScroll)
@@ -49,6 +54,7 @@ export function IntroOpening({ onFinish }) {
       window.removeEventListener('pageshow', handlePageShow)
       preference.removeEventListener('change', onFinish)
       intro.removeEventListener('focusin', onFinish)
+      intro.removeEventListener('pointerdown', handlePointer)
       animation.revert()
     }
   }, [onFinish])
