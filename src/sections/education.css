@@ -1,0 +1,113 @@
+.achievement--education .achievement__rail {
+  max-inline-size: 91rem;
+}
+
+.achievement--education .achievement__header {
+  padding-block-end: clamp(1.3rem, 3.2vw, 3.15rem);
+}
+
+.education__title {
+  display: grid;
+  grid-template-columns: min-content minmax(0, 1fr);
+  align-items: end;
+  gap: 0 clamp(0.6rem, 3.4vw, 3.8rem);
+  padding-block-start: clamp(1rem, 3vw, 3rem);
+}
+
+.achievement--education .education__title {
+  font-size: clamp(3.45rem, 10.15vw, 10.85rem);
+  line-height: 0.79;
+  letter-spacing: -0.065em;
+}
+
+.education__title em {
+  font: italic 500 0.46em/0.92 var(--font-script);
+  color: var(--teal);
+  letter-spacing: -0.09em;
+  transform: rotate(-7deg);
+  text-transform: none;
+}
+
+.education__title span {
+  display: block;
+  min-inline-size: 0;
+  padding-inline-end: 0.045em;
+}
+
+.achievement--education .achievement__university {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(1.2rem, 9vw, 9.5rem);
+  padding-block: clamp(2rem, 5vw, 4.8rem);
+}
+
+.achievement--education .achievement__university .achievement__photo {
+  inline-size: min(100%, 35rem);
+  justify-self: start;
+  aspect-ratio: 1.75;
+}
+
+.education__university-name {
+  min-inline-size: 0;
+  padding-inline-start: clamp(0.7rem, 2.4vw, 2.3rem);
+  border-inline-start: 1px solid rgb(242 232 210 / 60%);
+}
+
+.achievement--education .education__university-name h2 {
+  max-inline-size: none;
+  margin-block: 0.18em 0.12em;
+  font-size: clamp(1.7rem, 5.4vw, 5.8rem);
+  letter-spacing: -0.042em;
+  line-height: 0.88;
+}
+
+.education__university-name h2 span {
+  display: block;
+}
+
+.achievement--education .education__university-name p:first-child {
+  font: italic 500 clamp(1.18rem, 2.8vw, 2.45rem)/1 var(--font-script);
+}
+
+.achievement--education .education__university-name p:last-child {
+  margin-block-start: 0.7rem;
+}
+
+.achievement--education .achievement__body h2 {
+  max-inline-size: 25ch;
+  text-wrap: pretty;
+}
+
+@media (max-width: 53rem) {
+  .achievement--education .education__title {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2em;
+    font-size: clamp(2.5rem, 10.1vw, 6.7rem);
+  }
+
+  .education__title em {
+    justify-self: start;
+    margin-inline-start: 0.25em;
+    font-size: 0.64em;
+  }
+}
+
+@media (max-width: 42rem) {
+  .achievement--education .achievement__university {
+    grid-template-columns: 1fr;
+    gap: 2.35rem;
+  }
+
+  .achievement--education .achievement__university .achievement__photo {
+    inline-size: min(94%, 29rem);
+    justify-self: center;
+  }
+
+  .education__university-name {
+    margin-inline-start: 12%;
+  }
+
+  .achievement--education .education__university-name h2 {
+    font-size: clamp(2.12rem, 9.6vw, 4.45rem);
+  }
+}

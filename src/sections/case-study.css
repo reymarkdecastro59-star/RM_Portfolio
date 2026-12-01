@@ -91,9 +91,69 @@
 }
 
 .case-study__screenshot figcaption {
-  margin-block-start: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 0.85em;
+  margin-block-start: 0.45rem;
   font-size: clamp(0.75rem, 1.35vw, 0.95rem);
   line-height: 1.35;
+}
+
+.case-study__screenshot figcaption button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: zoom-in;
+}
+
+.case-study__image-dialog {
+  max-inline-size: calc(100% - 1.5rem);
+  max-block-size: calc(100dvh - 1.5rem);
+  padding: 0.65rem;
+  border: 1px solid var(--burgundy);
+  background: var(--cream);
+  color: var(--burgundy);
+}
+
+.case-study__image-dialog::backdrop {
+  background: rgb(19 27 35 / 76%);
+}
+
+.case-study__image-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-end: 0.4rem;
+}
+
+.case-study__image-dialog button {
+  min-block-size: 2.75rem;
+  padding-inline: 0.75em;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.case-study__image-dialog img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: calc(100dvh - 7rem);
+  inline-size: auto;
+  block-size: auto;
+  object-fit: contain;
+  margin-inline: auto;
 }
 
 .case-study__facts {

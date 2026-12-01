@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import wctpReymark from './assets/wctp-2026-reymark.webp'
 import wctpTeam from './assets/wctp-2026-team.webp'
@@ -7,21 +8,24 @@ import campus from './assets/dlsl-campus.webp'
 import { projectHref } from './data/featuredProjects.js'
 import { Credentials } from './sections/Credentials.jsx'
 import './styles.css'
+import { installProjectTransition } from './navigation/projectTransition.js'
 import './sections/achievement-pages.css'
+import './sections/education.css'
 
 const conferenceHref = 'https://www.lambda.cs.titech.ac.jp/wctp/wctp2026/'
 const programHref = 'https://www.dlsl.edu.ph/page/our-programs/colleges/information-technology-and-engineering?currentTab=1'
 const returnToBeyond = `./index.html?achievement=${document.documentElement.dataset.achievement}#beyond`
 
 function AchievementPage({ kind, title, subtitle, children }) {
+  const education = kind === 'Education'
   return (
-    <main className="achievement">
+    <main className={education ? "achievement achievement--education" : "achievement"}>
       <header className="achievement__header achievement__rail">
         <nav className="achievement__nav" aria-label="Achievement navigation">
           <a href={returnToBeyond}><span aria-hidden="true">←</span> Back to achievements</a>
           <span>{kind}</span>
         </nav>
-        <h1>{title}</h1>
+        <h1 className={education ? "education__title" : undefined}>{title}</h1>
         {subtitle && <p className="achievement__subtitle">{subtitle}</p>}
       </header>
       {children}
@@ -64,15 +68,15 @@ function Research() {
 
 function Education() {
   return (
-    <AchievementPage kind="Education" title="The Foundation">
+    <AchievementPage kind="Education" title={<><em>The</em>{' '}<span>Foundation</span></>}>
       <div className="achievement__band">
         <div className="achievement__rail achievement__university">
           <figure className="achievement__photo">
             <img src={campus} width="960" height="506" alt="De La Salle Lipa campus entrance and DLSL sign" />
           </figure>
-          <div>
+          <div className="education__university-name">
             <p>University</p>
-            <h2>De La Salle Lipa</h2>
+            <h2><span>De La Salle</span>{' '}<span>Lipa</span></h2>
             <p>Lipa City, Philippines</p>
           </div>
         </div>
@@ -91,7 +95,7 @@ function Education() {
 
 function Courses() {
   return (
-    <AchievementPage kind="Credentials" title="Still Learning" subtitle="Learning Doesn’t End">
+    <AchievementPage kind="Course Certificates" title="Still Learning" subtitle="Learning Doesn’t End">
       <Credentials />
     </AchievementPage>
   )
@@ -100,4 +104,6 @@ function Courses() {
 const pages = { research: Research, education: Education, courses: Courses }
 const Page = pages[document.documentElement.dataset.achievement]
 
-createRoot(document.getElementById('root')).render(<StrictMode><Page /></StrictMode>)
+installProjectTransition()
+const root = createRoot(document.getElementById('root'))
+flushSync(() => root.render(<StrictMode><Page /></StrictMode>))

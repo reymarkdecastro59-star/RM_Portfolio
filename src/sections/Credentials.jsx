@@ -9,6 +9,7 @@ function CredentialDate({ date }) {
 
 function CredentialPreview({ credential, onClose }) {
   const dialog = useRef(null)
+  const [enlarged, setEnlarged] = useState(false)
 
   useLayoutEffect(() => {
     if (!dialog.current.open) dialog.current.showModal()
@@ -19,15 +20,31 @@ function CredentialPreview({ credential, onClose }) {
       <form method="dialog">
         <button className="credential-preview__close" aria-label="Close certificate preview">×</button>
       </form>
-      <p className="achievement__eyebrow">Certificate overview</p>
-      <div className="credential-preview__paper">
+      <header className="credential-preview__heading">
         <p>{credential.issuer}</p>
         <h2 id="credential-preview-title">{credential.title}</h2>
         <p>Completed <CredentialDate date={credential.completed} /></p>
+      </header>
+      <div
+        className="credential-preview__document"
+        id="credential-preview-document"
+        data-enlarged={enlarged}
+        tabIndex={enlarged ? 0 : undefined}
+        role={enlarged ? 'region' : undefined}
+        aria-label={enlarged ? 'Enlarged certificate, scroll to inspect' : undefined}
+      >
+        <img className="credential-preview__image" src={credential.image} alt={`${credential.title} certificate`} />
       </div>
-      <a className="credential-preview__course" href={credential.courseHref}>
-        View course <span aria-hidden="true">↗</span>
-      </a>
+      <div className="credential-preview__actions">
+        <button className="credential-preview__action" type="button" aria-controls="credential-preview-document" onClick={() => setEnlarged(value => !value)}>
+          {enlarged ? 'Fit to window' : 'Enlarge certificate'}
+        </button>
+        {credential.courseHref && (
+          <a className="credential-preview__action credential-preview__action--secondary" href={credential.courseHref}>
+            View course <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
     </dialog>
   )
 }
@@ -44,9 +61,9 @@ export function Credentials() {
   }
 
   return (
-    <section className="credential-gallery achievement__rail" aria-label="Certificates and courses">
+    <section className="credential-gallery achievement__rail" aria-label="Course and track completions">
       <div className="credential-gallery__toolbar">
-        <div className="credential-gallery__filters" role="group" aria-label="Filter courses by category">
+        <div className="credential-gallery__filters" role="group" aria-label="Filter completions by category">
           {credentialCategories.map(option => (
             <button key={option} type="button" aria-pressed={option === category} onClick={() => setCategory(option)}>
               {option}
@@ -54,23 +71,24 @@ export function Credentials() {
           ))}
         </div>
         <p className="credential-gallery__count" role="status">
-          {visible.length} {visible.length === 1 ? 'course' : 'courses'}
+          {visible.length} {visible.length === 1 ? 'completion' : 'completions'}
         </p>
       </div>
       {visible.length ? (
         <ul className="credential-gallery__grid">
           {visible.map(credential => (
-            <li key={credential.courseHref}>
+            <li key={credential.id}>
               <button
                 type="button"
                 className="credential-card"
+                aria-haspopup="dialog"
                 onClick={event => {
                   opener.current = event.currentTarget
                   setSelected(credential)
                 }}
               >
                 <span className="credential-card__image" aria-hidden="true">
-                  <span>{credential.issuer}</span>
+                  <img src={credential.thumbnail} alt="" loading="lazy" decoding="async" />
                   <span className="credential-card__open">↗</span>
                 </span>
                 <strong>{credential.title}</strong>
@@ -80,7 +98,7 @@ export function Credentials() {
             </li>
           ))}
         </ul>
-      ) : <p>No courses in this category.</p>}
+      ) : <p>No completions in this category.</p>}
       {selected && <CredentialPreview credential={selected} onClose={closePreview} />}
     </section>
   )

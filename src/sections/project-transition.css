@@ -1,7 +1,4 @@
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
 
   html[data-page='portfolio']:is(.opening-featured-project, .returning-featured-project) .projects__archive-link {
     view-transition-name: none;
