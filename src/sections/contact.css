@@ -91,18 +91,30 @@
   font-size: clamp(0.92rem, 1.6vw, 1.12rem);
 }
 
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
 .contact__cta {
   display: inline-flex;
   min-block-size: 2.75rem;
   align-items: center;
   gap: 0.6em;
   padding: 0.45em 0.9em;
+  border: 1px solid var(--cream);
   background: var(--cream);
   color: var(--burgundy);
   font-size: clamp(0.85rem, 1.6vw, 1.1rem);
   font-weight: 800;
   text-decoration: none;
   text-transform: uppercase;
+}
+
+.contact__cta--profile {
+  background: transparent;
+  color: var(--cream);
 }
 
 .contact__index a {
