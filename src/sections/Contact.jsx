@@ -1,5 +1,8 @@
 import './contact.css'
 
+const contactEmail = 'reymarkdecastro59@gmail.com'
+const gmailComposeHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactEmail)}`
+
 export function Contact() {
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
@@ -15,9 +18,10 @@ export function Contact() {
           <div>
             <h3>Have something in mind?</h3>
             <p>For project inquiries and collaborations.</p>
-            <a className="contact__cta" href="mailto:reymarkdecastro59@gmail.com">
-              Email me <span aria-hidden="true">↗</span>
+            <a className="contact__cta" href={gmailComposeHref}>
+              Email me in Gmail <span aria-hidden="true">↗</span>
             </a>
+            <div className="contact__email-address">{contactEmail}</div>
             <nav className="contact__links" aria-label="Profiles and CV">
               <a href="https://github.com/reymarkdecastro59-star">
                 GitHub <span aria-hidden="true">↗</span>

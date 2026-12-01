@@ -98,6 +98,12 @@
   margin-block-start: 0.35rem;
 }
 
+.contact__email-address {
+  margin-block-start: 0.65rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
 .contact__links a {
   display: inline-flex;
   min-block-size: 2.75rem;
