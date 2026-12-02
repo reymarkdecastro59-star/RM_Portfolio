@@ -6,7 +6,7 @@ import { IntroAboutTransition } from './sections/IntroAboutTransition.jsx'
 import { Projects } from './sections/Projects.jsx'
 import { TechStack } from './sections/TechStack.jsx'
 import { addEditorialMotion } from './sections/editorialMotion.js'
-import { followSectionLink, syncSectionLocation } from './navigation/sectionLocation.js'
+import { editorialSectionIds, followSectionLink, syncSectionLocation } from './navigation/sectionLocation.js'
 import { navigationType } from './navigation/openingSession.js'
 import { pageVisit } from './navigation/pageVisit.js'
 
@@ -14,7 +14,23 @@ export function App({ playOpening }) {
   const mainRef = useRef(null)
 
   useLayoutEffect(() => {
-    const disposeMotion = addEditorialMotion(mainRef.current)
+    const main = mainRef.current
+    let disposeMotion
+    let upcomingSections
+
+    if (playOpening) {
+      // Start the offscreen scenes as they approach, after the opening's first paint.
+      upcomingSections = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        upcomingSections.disconnect()
+        disposeMotion = addEditorialMotion(main)
+      }, { rootMargin: `${Math.round(window.innerHeight * 0.5)}px 0px` })
+      for (const id of editorialSectionIds) {
+        upcomingSections.observe(document.getElementById(id))
+      }
+    } else {
+      disposeMotion = addEditorialMotion(main)
+    }
     if (window.location.hash === '#top') {
       window.history.replaceState(window.history.state, '', '#intro')
     }
@@ -23,14 +39,15 @@ export function App({ playOpening }) {
     if (section !== 'about' && navigationType() !== 'back_forward') {
       document.getElementById(section)?.scrollIntoView({ behavior: 'instant' })
     }
-    const locationSync = syncSectionLocation(mainRef.current)
+    const locationSync = syncSectionLocation(main)
     ScrollTrigger.addEventListener('refresh', locationSync.refresh)
     return () => {
       ScrollTrigger.removeEventListener('refresh', locationSync.refresh)
       locationSync.dispose()
-      disposeMotion()
+      upcomingSections?.disconnect()
+      disposeMotion?.()
     }
-  }, [])
+  }, [playOpening])
 
   return (
     <main id="intro" ref={mainRef} tabIndex={-1} onClick={followSectionLink}>

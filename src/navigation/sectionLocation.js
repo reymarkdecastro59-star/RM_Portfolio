@@ -1,8 +1,13 @@
 const workSection = 'featured-projects'
 const introSection = 'intro'
-const sectionIds = ['contact', 'beyond', 'tech-stack', workSection, 'about']
+export const editorialSectionIds = [workSection, 'tech-stack', 'beyond', 'contact']
+const sectionIds = [...editorialSectionIds].reverse().concat('about')
 export const horizontalAbout = 'horizontal-about'
 export const interactiveAbout = 'interactive-about'
+
+export function sectionReadingLine() {
+  return window.innerHeight * 0.42
+}
 
 export function isSectionActivation(event) {
   return !event.defaultPrevented && event.button === 0
@@ -58,7 +63,7 @@ export function syncSectionLocation(main) {
         section.id === 'about' && pinned ? 0 : section.getBoundingClientRect().top + y
       ))
     }
-    const readingLine = y + window.innerHeight * 0.42
+    const readingLine = y + sectionReadingLine()
     const active = sections.find((section, index) => {
       if (section.id === 'about' && pinned) return !section.inert
       return sectionTops[index] <= readingLine

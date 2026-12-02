@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { animatePaperLift, animatePaperReturn, paperPose, prefersReducedMotion } from './paperDialogMotion.js'
 import './about-card-dialog.css'
 
@@ -99,7 +100,8 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
     }
   }
 
-  return (
+  // The scroll pin reparents the About scene when motion preferences change.
+  return createPortal(
     <dialog
       className="about-card-dialog"
       data-tone={piece.tone}
@@ -144,6 +146,7 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
           )}
         </div>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }

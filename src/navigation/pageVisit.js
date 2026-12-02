@@ -5,7 +5,7 @@ const storageKey = 'portfolio-page-visit'
 const achievements = ['research', 'education', 'courses']
 const projectIds = archiveProjectOrder.map(({ id }) => id)
 const projectSources = { portfolio: 'featured', archive: 'archive', research: 'research' }
-const validSource = source => ['featured', 'archive', 'research'].includes(source)
+const validSource = source => Object.values(projectSources).includes(source)
 
 function referrerPage() {
   if (!document.referrer) return null
@@ -106,6 +106,11 @@ export function capturePageVisit(event) {
   const id = projectIdFromPath(location.pathname)
   let context
   if (next === 'project') {
+    const destinationId = projectIdFromPath(path)
+    if (current === 'archive' && projectIds.includes(destinationId)) {
+      // The archive entry is also the destination of native browser Back.
+      updatePageVisit({ project: destinationId })
+    }
     const source = current === 'project' ? visit.source : projectSources[current]
     context = { source, category: visit.category }
   } else if (next === 'archive' && current === 'project') {

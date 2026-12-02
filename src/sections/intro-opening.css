@@ -9,9 +9,6 @@
 }
 
 .intro-opening {
-  --opening-top: 0%;
-  --opening-bottom: 0%;
-
   position: absolute;
   z-index: 4;
   inset: 0;
@@ -25,20 +22,28 @@
   place-items: center;
   background: var(--ink-field);
   color: var(--cream);
+  will-change: transform;
 }
 
 .intro-opening__field--upper {
   background: var(--paper-field);
   color: var(--burgundy);
-  clip-path: inset(0 0 calc(50% + var(--opening-top)) 0);
+  clip-path: inset(0 0 50% 0);
+}
+
+.intro-opening__lower-window {
+  position: absolute;
+  inset: 50% 0 0;
+  overflow: clip;
 }
 
 .intro-opening__field--lower {
-  clip-path: inset(calc(50% + var(--opening-bottom) * 0.46) 0 0 0);
+  /* The window hides the curved edge until the full-height surface moves down. */
+  inset-block-start: -100%;
+  clip-path: polygon(0 50%, 25% 48%, 50% 41%, 75% 32%, 100% 23%, 100% 100%, 0 100%);
   clip-path: shape(
-    from 0 calc(50% + var(--opening-bottom)),
-    curve to 100% calc(50% + var(--opening-bottom) * 0.46)
-      with 36% calc(50% + var(--opening-bottom) * 1.02) / 66% calc(50% + var(--opening-bottom) * 0.65),
+    from 0 50%,
+    curve to 100% 23% with 36% 50% / 66% 36%,
     line to 100% 100%, line to 0 100%, close
   );
 }
@@ -53,6 +58,7 @@
 
 .intro-opening__word span {
   display: block;
+  will-change: transform, opacity;
 }
 
 .intro-opening__upper {

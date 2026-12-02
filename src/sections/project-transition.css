@@ -1,3 +1,15 @@
+:where([data-exhibit], [data-featured-paper]) {
+  --exhibit-surface: #234650;
+}
+
+:where([data-exhibit='bantai'], [data-featured-paper='bantai']) {
+  --exhibit-surface: #642638;
+}
+
+:where([data-exhibit='deckd'], [data-featured-paper='deckd']) {
+  --exhibit-surface: #e1d1b1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 
   html[data-page='portfolio']:is(.opening-featured-project, .returning-featured-project) .projects__archive-link {
@@ -78,6 +90,11 @@
     mix-blend-mode: normal;
     animation: project-card-label-away 430ms linear reverse both;
   }
+
+  html.returning-featured-project::view-transition-new(featured-project-paper):only-child {
+    /* A case study scrolled past its opening cannot supply a matching snapshot. */
+    animation: none;
+  }
 }
 
 @keyframes project-return-backdrop {
@@ -86,13 +103,13 @@
 }
 
 @keyframes project-paper-color {
-  0%, 14% { background-color: #34636a; }
-  60%, 100% { background-color: #f2e8d2; }
+  0%, 14% { background-color: var(--exhibit-surface, var(--teal)); }
+  60%, 100% { background-color: var(--cream); }
 }
 
 @keyframes project-paper-return-color {
-  0%, 8% { background-color: #f2e8d2; }
-  61%, 100% { background-color: #34636a; }
+  0%, 8% { background-color: var(--cream); }
+  61%, 100% { background-color: var(--exhibit-surface, var(--teal)); }
 }
 
 @keyframes project-background-away {

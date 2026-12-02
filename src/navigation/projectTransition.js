@@ -2,6 +2,7 @@ import { capturePageVisit, pageVisit } from './pageVisit.js'
 import { pageFromPath, projectIdFromPath } from './siteRoutes.js'
 
 let activeTurn
+let activePaper
 
 function markTurn(transition, reverse) {
   const root = document.documentElement
@@ -18,6 +19,21 @@ function markTurn(transition, reverse) {
   transition.finished.then(clearTurn, clearTurn)
 }
 
+function setFeaturedPaper(transition, id) {
+  if (!id) return
+  const root = document.documentElement
+  activePaper = transition
+  root.dataset.featuredPaper = id
+
+  function clearTone() {
+    if (activePaper !== transition) return
+    delete root.dataset.featuredPaper
+    activePaper = undefined
+  }
+
+  transition.finished.then(clearTone, clearTone)
+}
+
 function captureFeaturedCard(transition, id, className, reveal = false) {
   const cards = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('a[data-project-card]'))
   const card = [...cards]
@@ -30,6 +46,7 @@ function captureFeaturedCard(transition, id, className, reveal = false) {
 
   card.style.viewTransitionName = 'featured-project-paper'
   document.documentElement.classList.add(className)
+  setFeaturedPaper(transition, id)
 
   function clearCapture() {
     card.style.removeProperty('view-transition-name')
@@ -67,7 +84,12 @@ export function installProjectTransition() {
     }
 
     if (from === 'portfolio' && to === 'project' && (!entering || visit.source === 'featured')) {
-      if (entering || captureFeaturedCard(transition, projectIdFromPath(destination.pathname), 'opening-featured-project')) return
+      const id = projectIdFromPath(destination.pathname)
+      if (entering) {
+        setFeaturedPaper(transition, id)
+        return
+      }
+      if (captureFeaturedCard(transition, id, 'opening-featured-project')) return
     }
 
     if (from === 'project' && to === 'portfolio' && (entering ? visit.section === 'featured-projects' || history : visit.source === 'featured')) {
