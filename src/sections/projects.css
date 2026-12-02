@@ -50,7 +50,6 @@
 }
 
 .projects__viewer {
-  --exhibit-surface: #234650;
   --exhibit-ink: var(--cream);
   --exhibit-edge: rgb(242 232 210 / 34%);
   --exhibit-glint: rgb(242 232 210 / 7%);
@@ -60,12 +59,7 @@
   color: var(--exhibit-ink);
 }
 
-.projects__viewer[data-exhibit='bantai'] {
-  --exhibit-surface: #642638;
-}
-
 .projects__viewer[data-exhibit='deckd'] {
-  --exhibit-surface: #e1d1b1;
   --exhibit-ink: var(--burgundy);
   --exhibit-edge: rgb(117 44 61 / 36%);
   --exhibit-glint: rgb(117 44 61 / 9%);

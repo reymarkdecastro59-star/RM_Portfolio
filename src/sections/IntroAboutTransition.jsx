@@ -4,7 +4,7 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { About } from './About.jsx'
 import { Intro } from './Intro.jsx'
-import { horizontalAbout, interactiveAbout, isSectionActivation, startSectionVisit } from '../navigation/sectionLocation.js'
+import { editorialSectionIds, horizontalAbout, interactiveAbout, isSectionActivation, sectionReadingLine, startSectionVisit } from '../navigation/sectionLocation.js'
 import { pageVisit } from '../navigation/pageVisit.js'
 import './intro-about-transition.css'
 
@@ -16,15 +16,14 @@ const INTRO_FADE_LEAD_IN = 0.1
 const TEAL_AT_LEAD_IN_START = 43
 const TEAL_AT_LEAD_IN_END = 39
 const SCENE_DURATION = 1
-const ABOUT_HOLD = 0.32
-const STAGE_DURATION = INTRO_FADE_LEAD_IN + SCENE_DURATION + ABOUT_HOLD
+const STAGE_DURATION = INTRO_FADE_LEAD_IN + SCENE_DURATION
 const stageProgress = sceneTime => (sceneTime + INTRO_FADE_LEAD_IN) / STAGE_DURATION
 const PREVIEW_PROGRESS = stageProgress(ABOUT_PREVIEW)
 const CARDS_PROGRESS = stageProgress(SCENE_DURATION)
 const GESTURE_PAUSE = 52
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '])
 
-function watchSceneGestures(trigger, stage) {
+function watchSceneGestures(trigger) {
   const listeners = new AbortController()
   const options = { passive: true, signal: listeners.signal }
   let lastY = window.scrollY
@@ -49,7 +48,7 @@ function watchSceneGestures(trigger, stage) {
 
   function settle() {
     armed = false
-    if (!direction || stage.querySelector('.about-card-dialog[open]')) return
+    if (!direction || document.querySelector('dialog:modal')) return
 
     const travel = trigger.end - trigger.start
     const progress = (window.scrollY - trigger.start) / travel
@@ -146,40 +145,76 @@ export function IntroAboutTransition({ playOpening }) {
   }
 
   function handleExplore(event) {
-    const frame = event.detail === 0 ? interactiveAbout : horizontalAbout
+    // Firefox can report a click count for Enter while leaving the pointer type empty.
+    const nativeEvent = event.nativeEvent
+    const keyboard = event.detail === 0 || ('pointerType' in nativeEvent && nativeEvent.pointerType === '')
+    const frame = keyboard ? interactiveAbout : horizontalAbout
     followSceneLink(event, frame, '#about-title')
   }
 
   useLayoutEffect(() => {
     const stage = stageRef.current
-    const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: reduce)', () => {
+    const about = stage.querySelector('.about')
+    const pieces = about.querySelector('.about__pieces')
+    const downstream = editorialSectionIds.map(id => document.getElementById(id)).reverse()
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let disposeMotion
+    let readingPosition
+
+    // Preserve a section-relative position across pin teardown and setup.
+    // The same document offset points somewhere else after the pin changes.
+    function captureReadingPosition() {
+      const line = sectionReadingLine()
+      const element = downstream.find(section => section.getBoundingClientRect().top <= line)
+      const pinned = stage.classList.contains('intro-about--active')
+      if (element) {
+        readingPosition = { element, offset: element.getBoundingClientRect().top }
+      } else if (pinned ? !about.inert : about.getBoundingClientRect().top <= line) {
+        readingPosition = { frame: pieces.inert ? horizontalAbout : interactiveAbout }
+      }
+    }
+
+    function restoreReadingPosition() {
+      if (!readingPosition) return
+      const { element, offset, frame } = readingPosition
+      readingPosition = undefined
+
+      if (element) {
+        const top = element.getBoundingClientRect().top - offset
+        window.scrollBy({ top, behavior: 'instant' })
+        ScrollTrigger.update()
+      } else if (preference.matches) {
+        about.scrollIntoView({ behavior: 'instant' })
+      } else {
+        visitFrameRef.current?.(frame)
+      }
+    }
+
+    function setupStaticLayout() {
       function restoreSectionHash() {
         const section = document.getElementById(window.location.hash.slice(1) || pageVisit().section)
         section?.scrollIntoView({ behavior: 'instant' })
       }
 
       // Restore the document anchor after the pinned layout has been reverted.
-      const frame = window.requestAnimationFrame(restoreSectionHash)
+      const frame = readingPosition ? 0 : window.requestAnimationFrame(restoreSectionHash)
       window.addEventListener('hashchange', restoreSectionHash)
       return () => {
         window.cancelAnimationFrame(frame)
         window.removeEventListener('hashchange', restoreSectionHash)
       }
-    })
+    }
 
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    function setupPinnedLayout() {
       const crest = stage.querySelector('.intro__crest')
       const foreground = stage.querySelector('.intro__foreground')
       const sheet = stage.querySelector('.intro-about__sheet')
       const incoming = stage.querySelector('.intro-about__incoming')
-      const about = stage.querySelector('.about')
       const label = stage.querySelector('.about__label')
       const heading = stage.querySelector('.about__title')
       const inside = stage.querySelector('.about__inside')
       const myHead = stage.querySelector('.about__my-head')
       const tagline = stage.querySelector('.about__tagline')
-      const pieces = stage.querySelector('.about__pieces')
       const cards = pieces.querySelectorAll('.about__piece')
       const feedback = pieces.querySelector('.about__feedback')
 
@@ -293,12 +328,9 @@ export function IntroAboutTransition({ playOpening }) {
           yPercent: TEAL_AT_LEAD_IN_END * 2, duration: INTRO_FADE_LEAD_IN, ease: 'power1.in',
         }, 0)
 
-      // Leave the complete About scene interactive before the document resumes.
-      timeline.to({}, { duration: ABOUT_HOLD }, interactiveAbout)
-
       const trigger = timeline.scrollTrigger
       ScrollTrigger.refresh()
-      const gestures = watchSceneGestures(trigger, stage)
+      const gestures = watchSceneGestures(trigger)
       function visitFrame(frame) {
         gestures.cancel()
         scrollToFrame(trigger, frame)
@@ -315,7 +347,7 @@ export function IntroAboutTransition({ playOpening }) {
         if (event && !about.inert && !about.contains(document.activeElement)) heading.focus({ preventScroll: true })
       }
 
-      restoreSectionHash()
+      if (!readingPosition) restoreSectionHash()
       window.addEventListener('hashchange', restoreSectionHash)
 
       return () => {
@@ -327,9 +359,26 @@ export function IntroAboutTransition({ playOpening }) {
         about.inert = false
         pieces.inert = false
       }
-    })
+    }
 
-    return () => media.revert()
+    function configureMotion() {
+      if (disposeMotion) captureReadingPosition()
+      disposeMotion?.()
+      if (preference.matches) {
+        disposeMotion = setupStaticLayout()
+      } else {
+        const context = gsap.context(setupPinnedLayout, stage)
+        disposeMotion = () => context.revert()
+      }
+      restoreReadingPosition()
+    }
+
+    configureMotion()
+    preference.addEventListener('change', configureMotion)
+    return () => {
+      preference.removeEventListener('change', configureMotion)
+      disposeMotion?.()
+    }
   }, [])
 
   return (
