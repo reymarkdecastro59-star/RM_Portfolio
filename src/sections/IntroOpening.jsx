@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
-import { gsap } from 'gsap'
 import './intro-opening.css'
 
-export function IntroOpening({ onFinish }) {
+export function IntroOpening({ onPrepare, onFinish }) {
   const openingRef = useRef(null)
 
   useLayoutEffect(() => {
@@ -14,35 +13,57 @@ export function IntroOpening({ onFinish }) {
     const lowerField = opening.querySelector('.intro-opening__field--lower')
     const preference = matchMedia('(prefers-reduced-motion: reduce)')
 
-    let animation
-    function start() {
-      animation = gsap.context(() => {
-        // Keep the split word and the curved reveal on separate transform layers.
-        gsap.timeline({ onComplete: onFinish })
-          .fromTo(upper, { x: 0, y: 0, xPercent: -7, yPercent: 51 }, {
-            xPercent: 0, yPercent: 0, duration: 0.52, ease: 'power3.out',
-          }, 0)
-          .fromTo(lower, { x: 0, y: 0, xPercent: 7, yPercent: -51 }, {
-            xPercent: 0, yPercent: 0, duration: 0.54, ease: 'power3.out',
-          }, 0.09)
-          .to([upper, lower], { opacity: 0, duration: 0.17, ease: 'power1.in' }, 0.8)
-          .to(upperField, { yPercent: -50, duration: 0.75, ease: 'power2.inOut' }, 0.79)
-          .to(lowerField, { yPercent: 78, duration: 0.8, ease: 'power2.inOut' }, 0.85)
-      }, opening)
+    const animations = []
+    let cancelled = false
+    function animate(element, keyframes, duration, delay, easing) {
+      const animation = element.animate(keyframes, { duration, delay, easing, fill: 'both' })
+      animations.push(animation)
+      return animation
     }
-    // Give the starting pose a paint after the pinned layout has been measured.
-    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(start) })
+
+    async function play() {
+      const join = [
+        { transform: 'translate(var(--opening-word-x), var(--opening-word-y))' },
+        { transform: 'translate(0, 0)' },
+      ]
+      const joinEase = 'cubic-bezier(0.16, 1, 0.3, 1)'
+      const revealEase = 'cubic-bezier(0.65, 0, 0.35, 1)'
+
+      try {
+        animate(upper, join, 520, 0, joinEase)
+        await animate(lower, join, 540, 90, joinEase).finished
+        if (cancelled) return
+
+        // Measure the scroll scene while the complete word is visible and the curtains are still.
+        const revealAt = performance.now() + 160
+        onPrepare()
+        const hold = Math.max(0, revealAt - performance.now())
+        for (const word of [upper, lower]) {
+          animate(word, [{ opacity: 1 }, { opacity: 0 }], 170, hold + 10, 'ease-in')
+        }
+        animate(upperField, [{ transform: 'none' }, { transform: 'translateY(-50%)' }], 750, hold, revealEase)
+        await animate(lowerField, [{ transform: 'none' }, { transform: 'translateY(78%)' }], 800, hold + 60, revealEase).finished
+      } finally {
+        if (!cancelled) onFinish()
+      }
+    }
+
+    const frame = requestAnimationFrame(() => {
+      play().catch(() => {
+        // An interrupted native animation rejects its finished promise.
+      })
+    })
 
     function handleScroll() {
       if (window.scrollY !== 0) onFinish()
     }
 
-    function handlePointer(event) {
+    function handleClick(event) {
       if (event.target.closest('.intro__nav a, .intro__explore')) onFinish()
     }
 
     function handleKey(event) {
-      if (event.key === 'Escape') onFinish()
+      if (event.key === 'Escape' || event.key === 'Tab') onFinish()
     }
 
     function handlePageShow(event) {
@@ -53,20 +74,20 @@ export function IntroOpening({ onFinish }) {
     window.addEventListener('keydown', handleKey)
     window.addEventListener('pageshow', handlePageShow)
     preference.addEventListener('change', onFinish)
-    intro.addEventListener('focusin', onFinish)
-    intro.addEventListener('pointerdown', handlePointer)
+    // Preparing the pin moves the stage, so wait for the click to finish pairing pointer events.
+    intro.addEventListener('click', handleClick, true)
 
     return () => {
+      cancelled = true
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('keydown', handleKey)
       window.removeEventListener('pageshow', handlePageShow)
       preference.removeEventListener('change', onFinish)
-      intro.removeEventListener('focusin', onFinish)
-      intro.removeEventListener('pointerdown', handlePointer)
-      animation?.revert()
+      intro.removeEventListener('click', handleClick, true)
+      animations.forEach(animation => animation.cancel())
     }
-  }, [onFinish])
+  }, [onPrepare, onFinish])
 
   return (
     <div className="intro-opening" ref={openingRef} aria-hidden="true">

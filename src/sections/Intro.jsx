@@ -4,15 +4,18 @@ import compactPortrait from '../assets/reymark-intro-suit-480.webp'
 import { IntroOpening } from './IntroOpening.jsx'
 import './intro.css'
 
-export function Intro({ onExplore, playOpening }) {
+export function Intro({ onExplore, onPrepareOpening, playOpening }) {
   const [opening, setOpening] = useState(playOpening)
   const [prioritizePortrait] = useState(() => !location.hash || ['#intro', '#top', '#intro-title'].includes(location.hash))
-  const finishOpening = useCallback(() => setOpening(false), [])
+  const finishOpening = useCallback(() => {
+    setOpening(false)
+    onPrepareOpening()
+  }, [onPrepareOpening])
 
   return (
     <section className={opening ? 'intro intro--opening' : 'intro'} aria-labelledby="intro-title">
       <div className="intro__crest" aria-hidden="true" />
-      {opening && <IntroOpening onFinish={finishOpening} />}
+      {opening && <IntroOpening onPrepare={onPrepareOpening} onFinish={finishOpening} />}
       <div className="intro__foreground">
         <p className="intro__label">Personal Portfolio</p>
         <nav className="intro__nav" aria-label="Portfolio sections">

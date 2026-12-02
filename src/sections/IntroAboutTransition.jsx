@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -133,10 +133,14 @@ function scrollToFrame(trigger, label) {
 export function IntroAboutTransition({ playOpening }) {
   const stageRef = useRef(null)
   const visitFrameRef = useRef(null)
+  const prepareMotionRef = useRef(null)
+  const prepareMotion = useCallback(() => prepareMotionRef.current?.(), [])
 
   function followSceneLink(event, frame, heading) {
+    if (!isSectionActivation(event)) return
+    prepareMotion()
     const visitFrame = visitFrameRef.current
-    if (!visitFrame || !isSectionActivation(event)) return
+    if (!visitFrame) return
 
     event.preventDefault()
     startSectionVisit('about', { ...window.history.state, portfolioAboutFrame: frame })
@@ -373,13 +377,21 @@ export function IntroAboutTransition({ playOpening }) {
       restoreReadingPosition()
     }
 
-    configureMotion()
+    function prepareInitialLayout() {
+      if (disposeMotion) return
+      if (playOpening && window.scrollY && about.getBoundingClientRect().top <= 0) captureReadingPosition()
+      configureMotion()
+    }
+
+    prepareMotionRef.current = prepareInitialLayout
+    if (!playOpening) prepareInitialLayout()
     preference.addEventListener('change', configureMotion)
     return () => {
+      prepareMotionRef.current = null
       preference.removeEventListener('change', configureMotion)
       disposeMotion?.()
     }
-  }, [])
+  }, [playOpening])
 
   return (
     <>
@@ -396,7 +408,7 @@ export function IntroAboutTransition({ playOpening }) {
         </nav>
       </details>
       <div className="intro-about" ref={stageRef}>
-        <Intro onExplore={handleExplore} playOpening={playOpening} />
+        <Intro onExplore={handleExplore} onPrepareOpening={prepareMotion} playOpening={playOpening} />
         <div className="intro-about__sheet">
           <div className="intro-about__incoming" aria-hidden="true" />
           <About />
