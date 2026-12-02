@@ -28,11 +28,19 @@
 }
 
 .intro-opening__field--upper {
+  background: var(--paper-field);
+  color: var(--burgundy);
   clip-path: inset(0 0 calc(50% + var(--opening-top)) 0);
 }
 
 .intro-opening__field--lower {
-  clip-path: inset(calc(50% + var(--opening-bottom)) 0 0 0);
+  clip-path: inset(calc(50% + var(--opening-bottom) * 0.46) 0 0 0);
+  clip-path: shape(
+    from 0 calc(50% + var(--opening-bottom)),
+    curve to 100% calc(50% + var(--opening-bottom) * 0.46)
+      with 36% calc(50% + var(--opening-bottom) * 1.02) / 66% calc(50% + var(--opening-bottom) * 0.65),
+    line to 100% 100%, line to 0 100%, close
+  );
 }
 
 .intro-opening__word {

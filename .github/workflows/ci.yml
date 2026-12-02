@@ -18,4 +18,9 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
       - run: npm run build
+        env:
+          SITE_URL: https://portfolio.example
+      - run: npm run check:build

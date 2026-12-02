@@ -35,6 +35,7 @@
 }
 
 .achievement--education .achievement__university {
+  display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
   gap: clamp(1.2rem, 9vw, 9.5rem);
@@ -45,6 +46,8 @@
   inline-size: min(100%, 35rem);
   justify-self: start;
   aspect-ratio: 1.75;
+  padding: clamp(0.35rem, 0.85vw, 0.78rem);
+  rotate: none;
 }
 
 .education__university-name {

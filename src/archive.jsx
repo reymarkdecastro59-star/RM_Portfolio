@@ -1,8 +1,10 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { projectMedia } from './data/projectMedia.js'
-import { archiveCategories, archiveHref, archiveProjectOrder, projectHref, readArchiveCategory } from './data/featuredProjects.js'
+import { projectCovers } from './data/projectCovers.js'
+import { archiveCategories, archiveProjectOrder } from './data/featuredProjects.js'
+import { initializePageVisit, pageVisit, updatePageVisit } from './navigation/pageVisit.js'
+import { pagePaths, projectPath } from './navigation/siteRoutes.js'
 import { installProjectTransition } from './navigation/projectTransition.js'
 import { restoreReturnFocus } from './navigation/restoreReturnFocus.js'
 import './styles.css'
@@ -14,25 +16,28 @@ const archiveProjects = archiveProjectOrder.map((project, index) => ({
 }))
 
 function Archive() {
-  const [filter, setFilter] = useState(() => readArchiveCategory(new URLSearchParams(window.location.search)))
+  const [filter, setFilter] = useState(() => {
+    const { category } = pageVisit()
+    return archiveCategories.includes(category) ? category : 'All'
+  })
   const visibleProjects = filter === 'All'
     ? archiveProjects
     : archiveProjects.filter(project => project.category === filter)
   const count = String(visibleProjects.length).padStart(2, '0')
 
   useEffect(() => {
-    const title = document.getElementById(window.location.hash.slice(1))
+    const title = document.getElementById(`archive-title-${pageVisit().project}`)
     return restoreReturnFocus(title?.closest('.archive__row'))
   }, [])
 
   function changeFilter(category) {
     setFilter(category)
-    window.history.replaceState(window.history.state, '', archiveHref(category))
+    updatePageVisit({ category })
   }
 
   return (
     <main className="archive">
-      <a className="archive__back" href="./index.html?from=archive#featured-projects">← Back to work</a>
+      <a className="archive__back" href={pagePaths.portfolio}>← Back to work</a>
       <h1>The Archive</h1>
       <p className="archive__tagline">Things I’ve built, tried, and explored</p>
       <div className="archive__toolbar">
@@ -55,12 +60,12 @@ function Archive() {
       {visibleProjects.length ? (
         <ol className="archive__list">
           {visibleProjects.map(project => {
-            const cover = projectMedia[project.id]?.cover
+            const cover = projectCovers[project.id]
             return (
               <li key={project.id}>
-                <a className="archive__row" href={projectHref(project.id, 'archive', filter)} aria-labelledby={`archive-title-${project.id}`}>
+                <a className="archive__row" href={projectPath(project.id)}>
                   <div className="archive__thumbnail" aria-hidden="true">
-                    {cover && <img src={cover.src} alt="" width={cover.width} height={cover.height} loading="lazy" decoding="async" />}
+                    {cover && <img src={cover.preview ?? cover.src} alt="" width={cover.width} height={cover.height} loading="lazy" decoding="async" />}
                   </div>
                   <div className="archive__project">
                     <p className="archive__meta">{project.number} / {project.category}</p>
@@ -85,6 +90,7 @@ function Archive() {
 }
 
 const root = createRoot(document.getElementById('root'))
+initializePageVisit()
 installProjectTransition()
 
 flushSync(() => root.render(

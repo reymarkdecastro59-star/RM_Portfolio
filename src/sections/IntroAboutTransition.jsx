@@ -1,20 +1,128 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { About } from './About.jsx'
 import { Intro } from './Intro.jsx'
+import { horizontalAbout, interactiveAbout, isSectionActivation, startSectionVisit } from '../navigation/sectionLocation.js'
+import { pageVisit } from '../navigation/pageVisit.js'
 import './intro-about-transition.css'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
 
 const ABOUT_REVEAL = 0.25
+const ABOUT_PREVIEW = 0.195
 const INTRO_FADE_LEAD_IN = 0.1
-// Match the frame where the About label is in view and its heading is entering.
-const INTRO_FADE_END = 0.215
+const TEAL_AT_LEAD_IN_START = 43
 const TEAL_AT_LEAD_IN_END = 39
 const SCENE_DURATION = 1
 const ABOUT_HOLD = 0.32
 const STAGE_DURATION = INTRO_FADE_LEAD_IN + SCENE_DURATION + ABOUT_HOLD
+const stageProgress = sceneTime => (sceneTime + INTRO_FADE_LEAD_IN) / STAGE_DURATION
+const PREVIEW_PROGRESS = stageProgress(ABOUT_PREVIEW)
+const CARDS_PROGRESS = stageProgress(SCENE_DURATION)
+const GESTURE_PAUSE = 52
+const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '])
+
+function watchSceneGestures(trigger, stage) {
+  const listeners = new AbortController()
+  const options = { passive: true, signal: listeners.signal }
+  let lastY = window.scrollY
+  let direction = 0
+  let armed = false
+  let touching = false
+  let timer
+  let glide
+
+  function finishGlide() {
+    glide = undefined
+    lastY = window.scrollY
+  }
+
+  function cancel() {
+    window.clearTimeout(timer)
+    armed = false
+    direction = 0
+    glide?.kill()
+    finishGlide()
+  }
+
+  function settle() {
+    armed = false
+    if (!direction || stage.querySelector('.about-card-dialog[open]')) return
+
+    const travel = trigger.end - trigger.start
+    const progress = (window.scrollY - trigger.start) / travel
+    const fromPreview = progress - PREVIEW_PROGRESS
+    const onePixel = 1 / travel
+    // A settled frame can be a fraction of a pixel away from its timeline label.
+    if (progress <= onePixel || progress >= CARDS_PROGRESS - onePixel || Math.abs(fromPreview) <= onePixel) return
+
+    const destination = direction > 0
+      ? (fromPreview < 0 ? PREVIEW_PROGRESS : CARDS_PROGRESS)
+      : (fromPreview > 0 ? PREVIEW_PROGRESS : 0)
+    glide = gsap.to(window, {
+      scrollTo: { y: Math.ceil(trigger.start + travel * destination), autoKill: true },
+      duration: fromPreview < 0 ? 0.95 : 1.65,
+      ease: 'sine.inOut',
+      onComplete: finishGlide,
+      onInterrupt: finishGlide,
+    })
+  }
+
+  function schedule() {
+    window.clearTimeout(timer)
+    if (!touching) timer = window.setTimeout(settle, GESTURE_PAUSE)
+  }
+
+  function begin(inputDirection = 0) {
+    cancel()
+    direction = inputDirection
+    armed = true
+    schedule()
+  }
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY
+    const delta = y - lastY
+    lastY = y
+    if (!armed || !delta) return
+    direction = Math.sign(delta)
+    schedule()
+  }, options)
+  window.addEventListener('wheel', event => {
+    // The compositor can move the viewport before a passive wheel handler runs.
+    if (event.deltaY && !event.ctrlKey) begin(Math.sign(event.deltaY))
+  }, options)
+  window.addEventListener('keydown', event => {
+    if (!event.altKey && !event.ctrlKey && !event.metaKey && SCROLL_KEYS.has(event.key)) begin()
+    else cancel()
+  }, options)
+  window.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') cancel()
+  }, options)
+  window.addEventListener('touchstart', () => {
+    touching = true
+    begin()
+  }, options)
+  window.addEventListener('touchend', event => {
+    touching = event.touches.length > 0
+    if (armed) schedule()
+  }, options)
+  window.addEventListener('touchcancel', () => {
+    touching = false
+    cancel()
+  }, options)
+  window.addEventListener('resize', cancel, options)
+
+  return {
+    cancel,
+    dispose() {
+      listeners.abort()
+      cancel()
+    },
+  }
+}
 
 function scrollToFrame(trigger, label) {
   // Round up so pixel-based scrolling reaches the reveal keyframe.
@@ -25,21 +133,20 @@ function scrollToFrame(trigger, label) {
 
 export function IntroAboutTransition({ playOpening }) {
   const stageRef = useRef(null)
-  const triggerRef = useRef(null)
+  const visitFrameRef = useRef(null)
 
   function followSceneLink(event, frame, heading) {
-    const trigger = triggerRef.current
-    if (!trigger || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const visitFrame = visitFrameRef.current
+    if (!visitFrame || !isSectionActivation(event)) return
 
     event.preventDefault()
-    const hash = event.currentTarget.hash
-    if (window.location.hash !== hash) window.history.pushState(null, '', hash)
-    scrollToFrame(trigger, frame)
+    startSectionVisit('about', { ...window.history.state, portfolioAboutFrame: frame })
+    visitFrame(frame)
     stageRef.current.querySelector(heading).focus({ preventScroll: true })
   }
 
   function handleExplore(event) {
-    const frame = event.detail === 0 ? 'interactive-about' : 'horizontal-about'
+    const frame = event.detail === 0 ? interactiveAbout : horizontalAbout
     followSceneLink(event, frame, '#about-title')
   }
 
@@ -48,7 +155,7 @@ export function IntroAboutTransition({ playOpening }) {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: reduce)', () => {
       function restoreSectionHash() {
-        const section = document.getElementById(window.location.hash.slice(1))
+        const section = document.getElementById(window.location.hash.slice(1) || pageVisit().section)
         section?.scrollIntoView({ behavior: 'instant' })
       }
 
@@ -62,7 +169,7 @@ export function IntroAboutTransition({ playOpening }) {
     })
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const intro = stage.querySelector('.intro')
+      const crest = stage.querySelector('.intro__crest')
       const foreground = stage.querySelector('.intro__foreground')
       const sheet = stage.querySelector('.intro-about__sheet')
       const incoming = stage.querySelector('.intro-about__incoming')
@@ -78,7 +185,7 @@ export function IntroAboutTransition({ playOpening }) {
 
       // CSS supplies the static layout when the motion preference changes.
       ScrollTrigger.saveStyles([
-        foreground, sheet, incoming,
+        crest, foreground, sheet, incoming,
         about, label, inside, myHead, tagline, pieces, ...cards, feedback,
       ])
       stage.classList.add('intro-about--active')
@@ -105,9 +212,12 @@ export function IntroAboutTransition({ playOpening }) {
 
       function syncInteractivity(progress) {
         const sceneTime = progress * STAGE_DURATION - INTRO_FADE_LEAD_IN
-        foreground.inert = sceneTime >= 0
-        about.inert = sceneTime < 0.12
-        pieces.inert = sceneTime < 0.99
+        const introHidden = sceneTime >= 0
+        const aboutHidden = sceneTime < 0.12
+        const cardsHidden = sceneTime < 0.99
+        if (foreground.inert !== introHidden) foreground.inert = introHidden
+        if (about.inert !== aboutHidden) about.inert = aboutHidden
+        if (pieces.inert !== cardsHidden) pieces.inert = cardsHidden
       }
 
       const timeline = gsap.timeline({
@@ -127,15 +237,17 @@ export function IntroAboutTransition({ playOpening }) {
 
       timeline
         .addLabel('intro', 0)
-        .addLabel('horizontal-about', ABOUT_REVEAL)
-        .addLabel('interactive-about', SCENE_DURATION)
+        .addLabel(horizontalAbout, ABOUT_PREVIEW)
+        .addLabel(interactiveAbout, SCENE_DURATION)
         .fromTo(incoming, { yPercent: TEAL_AT_LEAD_IN_END }, {
           yPercent: 0, duration: ABOUT_REVEAL, ease: 'power1.out', immediateRender: false,
         }, 'intro')
-        .to(intro, { '--cream-progress': 1, duration: ABOUT_REVEAL }, 'intro')
-        .to(incoming, { yPercent: -32, duration: 0.75 }, 'horizontal-about')
-        // Phase 2 keeps the approved typography coordinates as the mask rises.
-        .to(about, { yPercent: 64, duration: 0.75 }, 'horizontal-about')
+        // The color field is two viewports tall. About travels the same distance in its own layer.
+        .fromTo(about, { yPercent: TEAL_AT_LEAD_IN_END * 2 }, {
+          yPercent: 0, duration: ABOUT_REVEAL, ease: 'power1.out', immediateRender: false,
+        }, 'intro')
+        .to(crest, { '--cream-progress': 1, duration: ABOUT_REVEAL }, 'intro')
+        .to(incoming, { yPercent: -32, duration: 0.75 }, ABOUT_REVEAL)
         .to(label, { autoAlpha: 0, duration: 0.21 }, 0.29)
         .fromTo(tagline, { clipPath: 'inset(-14% -12% -14% -12%)' }, {
           clipPath: 'inset(-14% -12% -14% 114%)',
@@ -154,10 +266,15 @@ export function IntroAboutTransition({ playOpening }) {
           ease: 'power2.out',
         }, 0.79)
         .set(pieces, { visibility: 'visible' }, 0.58)
-        .fromTo(cards, { clipPath: 'inset(-22% -22% 122% -22%)' }, {
+        .fromTo(cards, {
+          clipPath: 'inset(-22% -22% 122% -22%)', y: 16, rotation: -2.25,
+        }, {
           clipPath: 'inset(-22% -22% -22% -22%)',
-          stagger: 0.065,
-          duration: 0.22,
+          y: 0,
+          rotation: 0,
+          force3D: false,
+          stagger: 0.06,
+          duration: 0.24,
           ease: 'power2.out',
         }, 0.61)
         .fromTo(feedback, { clipPath: 'inset(-14% 112% -14% -12%)' }, {
@@ -165,25 +282,37 @@ export function IntroAboutTransition({ playOpening }) {
           duration: 0.15,
           ease: 'power2.out',
         }, 0.83)
-        .set([tagline, ...cards, feedback], { clipPath: 'none' }, 'interactive-about')
-        // Bring in the teal crest during the fade, then continue to the About frame.
+        .set([tagline, ...cards, feedback], { clipPath: 'none' }, interactiveAbout)
+        // Clear the outgoing lettering before the curved surfaces cross it.
         .shiftChildren(INTRO_FADE_LEAD_IN, true)
-        .to(foreground, { autoAlpha: 0, duration: INTRO_FADE_END, ease: 'sine.inOut' }, 0)
-        .fromTo(incoming, { yPercent: 51 }, {
+        .to(foreground, { autoAlpha: 0, duration: 0.12, ease: 'power2.inOut' }, 0.025)
+        .fromTo(incoming, { yPercent: TEAL_AT_LEAD_IN_START }, {
           yPercent: TEAL_AT_LEAD_IN_END, duration: INTRO_FADE_LEAD_IN, ease: 'power1.in',
+        }, 0)
+        .fromTo(about, { yPercent: TEAL_AT_LEAD_IN_START * 2 }, {
+          yPercent: TEAL_AT_LEAD_IN_END * 2, duration: INTRO_FADE_LEAD_IN, ease: 'power1.in',
         }, 0)
 
       // Leave the complete About scene interactive before the document resumes.
-      timeline.to({}, { duration: ABOUT_HOLD }, 'interactive-about')
+      timeline.to({}, { duration: ABOUT_HOLD }, interactiveAbout)
 
       const trigger = timeline.scrollTrigger
-      triggerRef.current = trigger
       ScrollTrigger.refresh()
+      const gestures = watchSceneGestures(trigger, stage)
+      function visitFrame(frame) {
+        gestures.cancel()
+        scrollToFrame(trigger, frame)
+      }
+      visitFrameRef.current = visitFrame
 
-      function restoreSectionHash() {
-        if (window.location.hash === '#about') {
-          scrollToFrame(trigger, 'horizontal-about')
-        }
+      function restoreSectionHash(event) {
+        gestures.cancel()
+        if (window.location.hash !== '#about' && (window.location.hash || pageVisit().section !== 'about')) return
+        const frame = window.history.state?.portfolioAboutFrame === interactiveAbout
+          ? interactiveAbout
+          : horizontalAbout
+        scrollToFrame(trigger, frame)
+        if (event && !about.inert && !about.contains(document.activeElement)) heading.focus({ preventScroll: true })
       }
 
       restoreSectionHash()
@@ -191,7 +320,8 @@ export function IntroAboutTransition({ playOpening }) {
 
       return () => {
         window.removeEventListener('hashchange', restoreSectionHash)
-        triggerRef.current = null
+        gestures.dispose()
+        visitFrameRef.current = null
         stage.classList.remove('intro-about--active')
         foreground.inert = false
         about.inert = false
@@ -209,7 +339,7 @@ export function IntroAboutTransition({ playOpening }) {
       }}>
         <summary>Skip to a section</summary>
         <nav aria-label="Section shortcuts">
-          <a href="#about" onClick={event => followSceneLink(event, 'interactive-about', '#about-title')}>About me</a>
+          <a href="#about" onClick={event => followSceneLink(event, interactiveAbout, '#about-title')}>About me</a>
           <a href="#featured-projects">Featured projects</a>
           <a href="#tech-stack">My Stack</a>
           <a href="#beyond">Beyond the code</a>
@@ -219,9 +349,8 @@ export function IntroAboutTransition({ playOpening }) {
       <div className="intro-about" ref={stageRef}>
         <Intro onExplore={handleExplore} playOpening={playOpening} />
         <div className="intro-about__sheet">
-          <div className="intro-about__incoming">
-            <About />
-          </div>
+          <div className="intro-about__incoming" aria-hidden="true" />
+          <About />
         </div>
       </div>
     </>

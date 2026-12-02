@@ -1,17 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
+import { animatePaperLift, animatePaperReturn, paperPose, prefersReducedMotion } from './paperDialogMotion.js'
 import './about-card-dialog.css'
-
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-function paperPose(dialog, source) {
-  const card = source.getBoundingClientRect()
-  const x = card.left + card.width / 2 - dialog.offsetLeft - dialog.offsetWidth / 2
-  const y = card.top + card.height / 2 - dialog.offsetTop - dialog.offsetHeight / 2
-  const tilt = getComputedStyle(source).getPropertyValue('--piece-angle').trim() || '0deg'
-  return `translate(${x}px, ${y}px) rotate(${tilt}) scale(${source.offsetWidth / dialog.offsetWidth}, ${source.offsetHeight / dialog.offsetHeight})`
-}
 
 export function AboutCardDialog({ piece, index, count, source, onClose, onNavigate }) {
   const dialogRef = useRef(null)
@@ -20,7 +9,7 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
   const previousButtonRef = useRef(null)
   const nextButtonRef = useRef(null)
   const liftRef = useRef(null)
-  const returnRef = useRef(null)
+  const returnRef = useRef(/** @type {{animation: Animation, target: number | 'close'} | null} */ (null))
 
   useLayoutEffect(() => () => {
     returnRef.current?.animation.cancel()
@@ -41,10 +30,7 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
 
     if (prefersReducedMotion()) return
 
-    const animation = dialog.animate([
-      { transform: paperPose(dialog, source) },
-      { transform: 'none' },
-    ], { duration: 310, easing: 'cubic-bezier(0.22, 0.72, 0.26, 1)' })
+    const animation = animatePaperLift(dialog, source)
 
     liftRef.current = animation
     const copy = [...paperRef.current.children].map(child => child.animate(
@@ -58,6 +44,7 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
     }
   }, [source, index, count])
 
+  /** @param {number | 'close'} action */
   async function returnPaper(action) {
     const dialog = dialogRef.current
     const request = returnRef.current
@@ -75,18 +62,15 @@ export function AboutCardDialog({ piece, index, count, source, onClose, onNaviga
     }
 
     if (request) {
+      // Coalesce rapid presses into one destination while the paper is already returning.
       request.target = target
       return
     }
 
-    const from = getComputedStyle(dialog).transform
     const destination = paperPose(dialog, source)
-    liftRef.current?.cancel()
-    const returning = dialog.animate([
-      { transform: from },
-      { transform: destination },
-    ], { duration: 165, easing: 'ease-in-out', fill: 'forwards' })
+    const returning = animatePaperReturn(dialog, destination, liftRef.current)
 
+    /** @type {{animation: Animation, target: number | 'close'}} */
     const pending = { animation: returning, target }
     returnRef.current = pending
     const copy = [...paperRef.current.children].map(child => child.animate(

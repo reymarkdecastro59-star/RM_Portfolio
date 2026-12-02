@@ -1,17 +1,7 @@
-function pageOf(url) {
-  const name = url.pathname.split('/').pop()
-  if (!name || name === 'index.html') return 'portfolio'
-  return name.replace(/\.html$/, '')
-}
+import { capturePageVisit, pageVisit } from './pageVisit.js'
+import { pageFromPath, projectIdFromPath } from './siteRoutes.js'
 
-const pages = new Set(['portfolio', 'archive', 'project', 'education', 'research', 'courses'])
 let activeTurn
-
-function isFeaturedReturn(project, destination, historyTraversal) {
-  return pageOf(project) === 'project' && project.searchParams.get('from') === 'featured'
-    && pageOf(destination) === 'portfolio'
-    && (destination.hash === '#featured-projects' || historyTraversal)
-}
 
 function markTurn(transition, reverse) {
   const root = document.documentElement
@@ -29,7 +19,8 @@ function markTurn(transition, reverse) {
 }
 
 function captureFeaturedCard(transition, id, className, reveal = false) {
-  const card = [...document.querySelectorAll('[data-project-card]')]
+  const cards = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('a[data-project-card]'))
+  const card = [...cards]
     .find(candidate => candidate.dataset.projectCard === id)
   if (!card || card.closest('[inert]')) return false
 
@@ -57,9 +48,10 @@ export function installProjectTransition() {
     const source = new URL(activation.from.url)
     const destination = new URL(activation.entry.url)
     if (source.origin !== destination.origin) return
-    const from = pageOf(source)
-    const to = pageOf(destination)
-    if (!pages.has(from) || !pages.has(to)) return
+    const from = pageFromPath(source.pathname)
+    const to = pageFromPath(destination.pathname)
+    if (!from || !to) return
+    const visit = pageVisit()
 
     delete document.documentElement.dataset.routeTurn
     const history = activation.navigationType === 'traverse'
@@ -74,18 +66,19 @@ export function installProjectTransition() {
       return
     }
 
-    if (from === 'portfolio' && to === 'project' && destination.searchParams.get('from') === 'featured') {
-      if (entering || captureFeaturedCard(transition, destination.searchParams.get('id'), 'opening-featured-project')) return
+    if (from === 'portfolio' && to === 'project' && (!entering || visit.source === 'featured')) {
+      if (entering || captureFeaturedCard(transition, projectIdFromPath(destination.pathname), 'opening-featured-project')) return
     }
 
-    if (isFeaturedReturn(source, destination, history)) {
-      const id = destination.searchParams.get('project') ?? source.searchParams.get('id')
+    if (from === 'project' && to === 'portfolio' && (entering ? visit.section === 'featured-projects' || history : visit.source === 'featured')) {
+      const id = visit.project ?? projectIdFromPath(source.pathname)
       if (!entering && document.querySelector('.case-study__opening')?.getBoundingClientRect().bottom > 0) return
       if (entering && captureFeaturedCard(transition, id, 'returning-featured-project', !history)) return
     }
 
-    if (entering && !history && to === 'portfolio' && destination.searchParams.get('achievement') === from) {
-      const link = [...document.querySelectorAll('[data-achievement-link]')]
+    if (entering && !history && to === 'portfolio' && visit.achievement === from) {
+      const links = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('a[data-achievement-link]'))
+      const link = [...links]
         .find(candidate => candidate.dataset.achievementLink === from)
       link?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
     }
@@ -93,6 +86,7 @@ export function installProjectTransition() {
     markTurn(transition, back)
   }
 
+  document.addEventListener('click', capturePageVisit)
   window.addEventListener('pageswap', event => prepare(event.viewTransition, event.activation, false))
   window.addEventListener('pagereveal', event => prepare(event.viewTransition, window.navigation?.activation, true))
 }

@@ -1,7 +1,5 @@
 html:has(.about-card-dialog[open]) {
   overflow: hidden;
-  scrollbar-gutter: stable;
-  background: var(--teal);
 }
 
 .about-card-dialog {

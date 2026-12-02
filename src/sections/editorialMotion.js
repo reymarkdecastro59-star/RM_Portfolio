@@ -3,45 +3,64 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
+function scrollComposition(trigger, end) {
+  return gsap.timeline({
+    defaults: { ease: 'sine.inOut', force3D: false },
+    scrollTrigger: { trigger, start: 'top bottom', end, scrub: 0.2 },
+  })
+}
+
+function animateWork(section) {
+  const viewer = section.querySelector('.projects__viewer')
+  // Every tab reserves a stage, so switching tabs preserves the scroll pose.
+  const stage = viewer.querySelector('.projects__screens')
+  const main = viewer.querySelectorAll('.projects__screen-layer--main')
+  const detail = viewer.querySelectorAll('.projects__screen-layer--detail')
+  scrollComposition(stage, 'top 55%')
+    .from(main, { x: -12, duration: 0.86 }, 0)
+    .from(detail, { x: 8, y: 9, duration: 0.9 }, 0.1)
+}
+
+function animateStack(section) {
+  const register = section.querySelector('.tech-stack__register')
+  const paper = section.querySelector('.tech-stack__entry--languages')
+  scrollComposition(register, 'top 45%')
+    .from(paper, { x: 7, y: 8 })
+}
+
+function animateBeyond(section) {
+  const research = section.querySelector('.beyond__research')
+  const cover = research.querySelector('.beyond__research-cover')
+  const caption = research.querySelector('.beyond__research-caption')
+  scrollComposition(research, 'bottom 74%')
+    .from(cover, { x: -7, y: -4, duration: 0.66 }, 0)
+    .from(caption, { x: 6, y: 10, duration: 0.76 }, 0.24)
+}
+
+function animateContact(section) {
+  const paper = section.querySelector('.contact__surface--cream')
+  const ink = section.querySelector('.contact__surface--ink')
+  const signoff = section.querySelector('.contact__signoff')
+  scrollComposition(section, 'clamp(top 8%)')
+    .from(paper, { yPercent: 100, duration: 0.52, ease: 'power1.out' }, 0)
+    .from(ink, { yPercent: 88, duration: 0.36 }, 0.42)
+    // Once the wave settles beneath it, uncover the inscription in place.
+    .from(signoff, { '--contact-type-edge': '126%', duration: 0.32, ease: 'power2.inOut' }, 0.76)
+}
+
 export function addEditorialMotion(root) {
   const motion = gsap.matchMedia(root)
-
-  motion.add('(prefers-reduced-motion: no-preference)', () => {
-    const select = gsap.utils.selector(root)
-    const imprint = select('.projects__imprint')[0]
-    const register = select('.tech-stack__register')[0]
-    const languageSheet = select('.tech-stack__entry--languages')[0]
-    const research = select('.beyond__research')[0]
-    const moving = [imprint, register, languageSheet, research]
-    ScrollTrigger.saveStyles(moving)
-
-    gsap.fromTo(imprint, { x: -35, y: 16, rotation: -3 }, {
-      x: 0,
-      y: 0,
-      rotation: 0,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: '.projects', start: 'top 95%', end: 'top 18%', scrub: true },
+  try {
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      animateStack(root.querySelector('.tech-stack'))
+      animateBeyond(root.querySelector('.beyond'))
+      animateContact(root.querySelector('.contact'))
+      animateWork(root.querySelector('.projects'))
     })
-
-    // The spread settles below its fixed heading. Its background is independent of scroll.
-    gsap.timeline({
-      defaults: { duration: 1, ease: 'power2.out' },
-      scrollTrigger: { trigger: '.tech-stack', start: 'top 94%', end: 'top 34%', scrub: true },
-    })
-      .fromTo(register, { y: 18 }, { y: 0 }, 0)
-      .fromTo(languageSheet, { x: 7, rotation: 0.85 }, { x: 0, rotation: 0 }, 0)
-
-    gsap.fromTo(research, { rotate: -4, xPercent: -3 }, {
-      rotate: -1.5,
-      xPercent: 0,
-      ease: 'none',
-      scrollTrigger: { trigger: '.beyond__content', start: 'top 96%', end: 'top 41%', scrub: true },
-    })
-
-    return () => {
-      for (const element of moving) element.style.removeProperty('transform')
-    }
-  })
+  } catch (error) {
+    motion.revert()
+    console.error('Section motion could not start.', error)
+  }
 
   return () => motion.revert()
 }

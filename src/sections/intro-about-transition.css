@@ -37,11 +37,14 @@
   block-size: 100dvh;
 }
 
-.intro-about--active .intro {
-  --cream-progress: 0;
+/* Constrain GSAP's measured pixel widths until its debounced resize refresh. */
+.intro-about--active,
+.pin-spacer:has(> .intro-about--active) {
+  max-inline-size: 100% !important;
 }
 
-.intro-about--active .intro::before {
+.intro-about--active .intro__crest {
+  --cream-progress: 0;
   inset-block-start: -100%;
   block-size: 200%;
   /* A taller path keeps the curve continuous where it crosses the top edge. */
@@ -80,16 +83,36 @@
   position: absolute;
   z-index: 1;
   inset: 0 0 -100%;
-  background: var(--teal-field);
-  clip-path: polygon(0 29.5%, 15% 30%, 28% 29.8%, 40% 27%, 52% 23%, 64% 17%, 77% 12%, 89% 9%, 100% 8%, 100% 100%, 0 100%);
-  clip-path: shape(from 0 29.5%, curve to 48% 25.5% with 14% 29.5% / 29% 32%, curve to 100% 8% with 66% 19.5% / 81% 8%, line to 100% 100%, line to 0 100%, close);
   pointer-events: none;
+}
+
+.intro-about--active .intro-about__incoming::before,
+.intro-about--active .intro-about__incoming::after {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--teal-field);
+  background-size: 100% 200vh;
+  background-size: 100% 200dvh;
+  content: '';
+}
+
+/* Only the crest needs a mask. The two pieces share the same gradient coordinates. */
+.intro-about--active .intro-about__incoming::before {
+  inset-block: 0 auto;
+  block-size: 30%;
+  clip-path: polygon(0 98.333%, 15% 100%, 28% 99.333%, 40% 90%, 52% 76.667%, 64% 56.667%, 77% 40%, 89% 30%, 100% 26.667%, 100% 100%, 0 100%);
+  clip-path: shape(from 0 98.333%, curve to 48% 85% with 14% 98.333% / 29% 106.667%, curve to 100% 26.667% with 66% 65% / 81% 26.667%, line to 100% 100%, line to 0 100%, close);
+}
+
+.intro-about--active .intro-about__incoming::after {
+  inset-block: calc(30% - 1px) 0;
+  background-position: bottom;
 }
 
 .intro-about--active .about {
   position: absolute;
   z-index: 2;
-  inset: 0 0 50%;
+  inset: 0;
   min-block-size: 0;
   padding: 0;
   background: transparent;
@@ -132,7 +155,7 @@
 }
 
 @media (max-width: 48rem) {
-  .intro-about--active .intro::before {
+  .intro-about--active .intro__crest {
     clip-path: polygon(
       0 0, 100% 0, 100% calc(58.5% - 47 * var(--lift)),
       84% calc(59% - 40 * var(--lift)), 62% calc(62.5% - 28 * var(--lift)),
@@ -153,6 +176,12 @@
 
   .intro-about--active .about__tagline {
     inset-block-start: calc(72% + clamp(1.55rem, 8.2vw, 3.6rem) + 0.55rem);
+  }
+}
+
+@media (max-width: 48rem) and (orientation: portrait) {
+  .intro-about--active .about__pieces {
+    inline-size: min(69%, 44rem);
   }
 }
 

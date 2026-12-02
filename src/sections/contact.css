@@ -1,10 +1,8 @@
 .contact {
-  --contact-wave-height: clamp(3.75rem, 16svh, 10rem);
-
   display: flex;
   min-block-size: 100svh;
   flex-direction: column;
-  background: var(--paper-field);
+  background: var(--teal);
   color: var(--burgundy);
 }
 
@@ -16,8 +14,78 @@
 }
 
 .contact__hero {
+  --contact-crest: clamp(3.3rem, 12svh, 7rem);
+  --contact-ink-depth: clamp(4.5rem, 19svh, 10rem);
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   flex: 1;
-  padding-block: clamp(1.75rem, 4.1vw, 4rem) calc(var(--contact-wave-height) + 1.6rem);
+  min-block-size: 50svh;
+  padding-block: clamp(1.75rem, 4.1vw, 4rem) calc(var(--contact-ink-depth) + 0.8rem);
+}
+
+.contact__surface {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -1px;
+  pointer-events: none;
+}
+
+.contact__surface--cream {
+  inset-block-start: calc(-1 * var(--contact-crest));
+  background: var(--paper-field);
+  clip-path: polygon(0 var(--contact-crest), 31% calc(var(--contact-crest) * 0.9), 60% calc(var(--contact-crest) * 0.48), 100% 0, 100% 100%, 0 100%);
+  clip-path: shape(
+    from 0 var(--contact-crest),
+    curve to 48% calc(var(--contact-crest) * 0.72) with 18% var(--contact-crest) / 33% calc(var(--contact-crest) * 0.94),
+    curve to 100% 0 with 67% calc(var(--contact-crest) * 0.34) / 82% 0,
+    line to 100% 100%, line to 0 100%, close
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__hero {
+    background: var(--paper-field);
+  }
+
+  .contact__surface--cream {
+    display: none;
+  }
+}
+
+.contact__surface--ink {
+  inset-block-start: auto;
+  block-size: var(--contact-ink-depth);
+  background: var(--burgundy);
+  clip-path: polygon(0 calc(var(--contact-crest) * 0.14), 29% calc(var(--contact-crest) * 0.12), 54% calc(var(--contact-crest) * 0.4), 78% calc(var(--contact-crest) * 0.89), 100% var(--contact-crest), 100% 100%, 0 100%);
+  clip-path: shape(
+    from 0 calc(var(--contact-crest) * 0.14),
+    curve to 44% calc(var(--contact-crest) * 0.27) with 15% 0 / 30% calc(var(--contact-crest) * 0.07),
+    curve to 100% var(--contact-crest) with 65% calc(var(--contact-crest) * 0.65) / 80% calc(var(--contact-crest) * 1.05),
+    line to 100% 100%, line to 0 100%, close
+  );
+}
+
+.contact__signoff {
+  inline-size: fit-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact__signoff {
+    --contact-type-edge: -20%;
+    clip-path: polygon(
+      -10% var(--contact-type-edge), 28% calc(var(--contact-type-edge) + 2%),
+      64% calc(var(--contact-type-edge) + 10%), 110% calc(var(--contact-type-edge) + 13%),
+      110% 120%, -10% 120%
+    );
+    clip-path: shape(
+      from -10% var(--contact-type-edge),
+      curve to 110% calc(var(--contact-type-edge) + 13%)
+        with 42% calc(var(--contact-type-edge) - 4%) / 54% calc(var(--contact-type-edge) + 16%),
+      line to 110% 120%, line to -10% 120%, close
+    );
+  }
 }
 
 .contact__label {
@@ -51,25 +119,6 @@
   color: var(--cream);
 }
 
-.contact__panel::before {
-  position: absolute;
-  inset: auto 0 calc(100% - 1px);
-  block-size: var(--contact-wave-height);
-  background: inherit;
-  clip-path: polygon(
-    0 95%, 12% 97%, 24% 91%, 36% 76%, 48% 55%, 60% 36%,
-    72% 21%, 84% 14%, 94% 13%, 100% 14%, 100% 100%, 0 100%
-  );
-  clip-path: shape(
-    from 0 95%,
-    curve to 48% 55% with 20% 108% / 32% 83%,
-    curve to 100% 14% with 65% 24% / 79% 8%,
-    line to 100% 100%, line to 0 100%, close
-  );
-  pointer-events: none;
-  content: '';
-}
-
 .contact__details {
   display: grid;
   grid-template-columns: minmax(0, 2.1fr) minmax(11rem, 1fr);
@@ -95,7 +144,11 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.95rem;
-  margin-block-start: 0.35rem;
+  margin-block: 0 0.65rem;
+}
+
+.contact__navigation {
+  min-inline-size: 0;
 }
 
 .contact__email-address {
@@ -168,6 +221,10 @@
   text-decoration: none;
 }
 
+.contact__footer small {
+  font-size: 0.78rem;
+}
+
 .contact a:hover {
   text-decoration: underline;
   text-underline-offset: 0.16em;
@@ -179,18 +236,33 @@
 }
 
 @media (max-width: 37rem) {
+  .contact__hero {
+    flex: none;
+  }
+
+  .contact__title {
+    font-size: clamp(3.1rem, 15vw, 5.4rem);
+  }
+
+  .contact__panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
   .contact__details {
+    flex: 1;
     grid-template-columns: 1fr;
+    align-content: space-between;
     row-gap: 1.4rem;
   }
 }
 
 @media (max-height: 34rem) and (orientation: landscape) {
-  .contact {
-    --contact-wave-height: clamp(1.75rem, 12svh, 4rem);
-  }
-
   .contact__hero {
+    --contact-crest: clamp(1.75rem, 12svh, 4rem);
+    --contact-ink-depth: clamp(2.7rem, 15svh, 4.8rem);
+
     padding-block-start: 1rem;
   }
 
@@ -204,5 +276,15 @@
 
   .contact__details p {
     margin-block-end: 0.75rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .contact__surface {
+    display: none;
+  }
+
+  .contact__signoff {
+    clip-path: none;
   }
 }

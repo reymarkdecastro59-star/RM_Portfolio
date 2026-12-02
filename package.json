@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "lint": "oxlint --react-plugin --deny correctness src scripts vite.config.js",
+    "typecheck": "tsc -p jsconfig.json",
     "build": "vite build",
+    "check:build": "node scripts/check-build.js",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -14,7 +17,11 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.0.0",
+    "oxlint": "1.96.0",
+    "typescript": "6.0.3",
     "vite": "^8.0.0"
   }
 }

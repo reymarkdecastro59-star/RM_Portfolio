@@ -72,12 +72,22 @@
 }
 
 .projects__selector {
+  position: relative;
   grid-area: selector;
   z-index: 2;
   display: flex;
   align-items: stretch;
   border-block: 1px solid rgb(117 44 61 / 40%);
+  border-block-start-color: transparent;
   color: var(--burgundy);
+}
+
+.projects__selector-rule {
+  position: absolute;
+  inset: -1px 0 auto;
+  border-block-start: 1px solid rgb(117 44 61 / 40%);
+  transform-origin: left;
+  pointer-events: none;
 }
 
 .projects__selector button {
@@ -147,22 +157,21 @@
   pointer-events: none;
 }
 
-.projects__field::before {
+.projects__pattern {
   position: absolute;
   inset: 0;
-  content: '';
   background: repeating-radial-gradient(
     circle at 84% 53%, transparent 0 2.65rem, var(--exhibit-glint) 2.7rem 2.76rem
   );
   mask-image: linear-gradient(110deg, transparent 20%, #000 68%);
 }
 
-[data-exhibit='bantai'] .projects__field::before {
+[data-exhibit='bantai'] .projects__pattern {
   background: radial-gradient(ellipse at 21% 48%, var(--exhibit-glint), transparent 57%);
   mask-image: none;
 }
 
-[data-exhibit='deckd'] .projects__field::before {
+[data-exhibit='deckd'] .projects__pattern {
   background: var(--paper-grain);
   mask-image: none;
   opacity: 0.38;
@@ -217,6 +226,12 @@
   border: clamp(0.15rem, 0.38vw, 0.38rem) solid color-mix(in srgb, var(--exhibit-surface), white 25%);
   background: var(--exhibit-surface);
   box-shadow: 0 3px 11px rgb(20 21 23 / 24%);
+}
+
+.projects__screen-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .projects__main-screen {
@@ -282,12 +297,11 @@
 
 .projects__exhibit:focus-visible,
 .projects__archive-link:focus-visible {
-  outline: 3px solid var(--burgundy);
-  outline-offset: 4px;
+  outline: none;
 }
 
-.projects__exhibit:hover .projects__notes > span,
-.projects__archive-link:hover > span {
+.projects__exhibit:is(:hover, :focus-visible) .projects__notes > span,
+.projects__archive-link:is(:hover, :focus-visible) > span {
   text-decoration-thickness: 2px;
 }
 
@@ -296,15 +310,27 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0 1rem;
-  padding-block: 0.55rem;
+  gap: 0.65rem 1.2rem;
+  padding-block: 0.75rem;
   border-block: 1px solid rgb(117 44 61 / 40%);
   color: var(--burgundy);
   text-decoration: none;
 }
 
 .projects__archive-link strong {
-  font: italic 600 clamp(1.15rem, 2.65vw, 2.12rem)/1.1 var(--font-script);
+  font: italic 600 clamp(1.35rem, 2.85vw, 2.4rem)/1.1 var(--font-script);
+}
+
+.projects__archive-link > span {
+  padding-inline: clamp(0.8rem, 1.5vw, 1.3rem);
+  transform: rotate(-1.5deg);
+  background: var(--burgundy);
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.projects__archive-link:is(:hover, :focus-visible) > span {
+  text-decoration: underline;
 }
 
 @media (max-width: 47rem) {

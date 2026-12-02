@@ -32,19 +32,3 @@ export const archiveProjectOrder = [
 ]
 
 export const archiveCategories = ['All', 'Personal', 'Academic', 'Experimental']
-
-export function readArchiveCategory(params) {
-  return archiveCategories.find(category => category.toLowerCase() === params.get('category')) ?? 'All'
-}
-
-export function archiveHref(category = 'All', projectId) {
-  const query = category === 'All' ? '' : `?category=${category.toLowerCase()}`
-  const row = projectId ? `#archive-title-${projectId}` : ''
-  return `./archive.html${query}${row}`
-}
-
-export function projectHref(id, source = 'archive', category = 'All') {
-  const params = new URLSearchParams({ id, from: source })
-  if (source === 'archive' && category !== 'All') params.set('category', category.toLowerCase())
-  return `./project.html?${params}`
-}

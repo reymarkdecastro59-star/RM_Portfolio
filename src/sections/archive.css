@@ -75,7 +75,7 @@
   text-decoration: underline;
 }
 
-.archive :is(a, button):focus-visible {
+.archive :is(.archive__back, button):focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
 }
@@ -108,7 +108,11 @@
   text-decoration: none;
 }
 
-.archive__row:hover h2 {
+.archive__row:focus-visible {
+  outline: none;
+}
+
+.archive__row:is(:hover, :focus-visible) h2 {
   text-decoration: underline;
   text-underline-offset: 0.12em;
 }
@@ -140,7 +144,7 @@
 
 .archive__meta {
   margin: 0 0 0.35em;
-  font-size: clamp(0.68rem, 1.3vw, 0.95rem);
+  font-size: clamp(0.75rem, 1.3vw, 0.95rem);
   font-weight: 600;
 }
 
@@ -153,8 +157,8 @@
 
 .archive__summary {
   margin: 0.24em 0 0;
-  font-size: clamp(0.8rem, 1.9vw, 1.15rem);
-  line-height: 1.35;
+  font-size: clamp(1rem, 1.9vw, 1.15rem);
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 

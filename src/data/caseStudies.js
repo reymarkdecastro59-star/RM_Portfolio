@@ -12,6 +12,14 @@ export const caseStudies = {
     links: [{ label: 'GitHub repository', href: 'https://github.com/reymarkdecastro59-star/deck-d' }],
     why: 'Play history is spread across launchers. DECK’D explores how to bring that history into one place and make it useful when deciding what to play next.',
     flow: ['Activity', 'Processing', 'Storage', 'Dashboard'],
+    system: {
+      caption: 'The desktop agent connects to a serverless API and web dashboard.',
+      stages: [
+        { components: [{ name: 'Desktop agent', detail: 'Python · game starts, exits, and session timing' }], connection: 'Session timing', direction: 'forward' },
+        { components: [{ name: 'Serverless API', detail: 'AWS Lambda · API Gateway' }], connection: 'Play history', direction: 'both' },
+        { components: [{ name: 'Web dashboard', detail: 'React · activity and game discovery' }] },
+      ],
+    },
     how: 'The project architecture connects a desktop agent, a serverless API, and a web dashboard. The agent watches for game process starts and exits and uses those events to record session timing.',
     features: [
       ['Activity Tracking', 'Records when a game starts, when it closes, and how long the session lasts.'],
@@ -34,6 +42,14 @@ export const caseStudies = {
     links: [{ label: 'GitHub repository', href: 'https://github.com/gncrlatienza-eng/bantAI' }],
     why: 'SMS scams can be difficult to recognize at a glance. BantAI studies how an Android app can surface a classification and help Filipino mobile users make sense of suspicious messages.',
     flow: ['Incoming SMS', 'Preprocessing', 'Classification', 'App result'],
+    system: {
+      caption: 'The NestJS API connects the Android interface and Python classification service.',
+      stages: [
+        { components: [{ name: 'Android app', detail: 'Kotlin · message interface and detection alerts' }], connection: 'Message / result', direction: 'both' },
+        { components: [{ name: 'Application API', detail: 'NestJS · connects the application components' }], connection: 'Classification', direction: 'both' },
+        { components: [{ name: 'Text classifier', detail: 'Python · FastAPI · XLM-RoBERTa' }] },
+      ],
+    },
     how: 'An Android app handles the message interface, a NestJS API connects the application components, and a Python service runs text classification.',
     features: [
       ['Message Classification', 'Uses a fine-tuned XLM-RoBERTa model to classify SMS messages.'],
@@ -59,6 +75,17 @@ export const caseStudies = {
     ],
     why: 'A camera-based monitoring system needs a way for people to connect a device and use it from an application. IRIS explores that device-to-app workflow.',
     flow: ['Camera device', 'Backend', 'Web and mobile'],
+    system: {
+      caption: 'A camera device connects through the backend to separate web and mobile interfaces.',
+      stages: [
+        { components: [{ name: 'Camera device', detail: 'Raspberry Pi · camera and detection' }], connection: 'Device integration', direction: 'forward' },
+        { components: [{ name: 'Backend', detail: 'Python · FastAPI' }], connection: 'App access', direction: 'both' },
+        { components: [
+          { name: 'Web console', detail: 'React · connected cameras and detection activity' },
+          { name: 'Mobile app', detail: 'Expo · system status and shared devices' },
+        ] },
+      ],
+    },
     how: 'The project includes a Raspberry Pi setup, a backend, a web frontend, and a mobile frontend built with Expo.',
     features: [
       ['Device Setup', 'Uses a Raspberry Pi as part of the monitoring setup.'],
@@ -80,6 +107,15 @@ export const caseStudies = {
     links: [{ label: 'GitHub repository', href: 'https://github.com/reymarkdecastro59-star/deconstruct' }],
     why: 'Academic papers often take several passes to understand. The DeConstruct explores how a plain-language summary and a concept map can help a reader find a useful starting point.',
     flow: ['Upload PDF', 'Extract text', 'Generate structured analysis', 'Explore concept map'],
+    system: {
+      caption: 'Extracted paper text becomes schema-validated analysis and an explorable results screen.',
+      stages: [
+        { components: [{ name: 'PDF upload', detail: 'Paper input' }], connection: 'PDF', direction: 'forward' },
+        { components: [{ name: 'Text extraction', detail: 'pdf-parse' }], connection: 'Paper text', direction: 'forward' },
+        { components: [{ name: 'Structured analysis', detail: 'Analysis validated against a schema' }], connection: 'Findings', direction: 'forward' },
+        { components: [{ name: 'Results screen', detail: 'Section summaries · concept map' }] },
+      ],
+    },
     how: 'The app extracts text from a PDF and validates the analysis against a schema. The results screen groups the findings by section and uses a graph to show how the concepts relate.',
     features: [
       ['Paper Analysis', 'Summarizes the abstract and methodology, then breaks down the paper by section.'],

@@ -17,7 +17,7 @@ const pieces = [
   {
     label: 'Who I am',
     mark: '{ }',
-    text: 'A Computer Science student at DLSL with an interest in turning ideas into working applications. For me, one of the most rewarding parts of development is seeing the different pieces of a project come together into something people can actually use.',
+    text: 'An aspiring software developer currently in my fourth year of Computer Science at De La Salle Lipa. Most of my experience revolves around backend and full-stack development, with a growing interest in AI and machine learning. I enjoy working across these areas and expanding my knowledge beyond a single discipline.',
   },
 ]
 
@@ -34,12 +34,17 @@ export function About() {
   }, [openCard])
 
   function openPiece(index, trigger) {
-    setOpenCard({ index, trigger })
+    setOpenCard({ index, trigger, source: cardRefs.current[index] })
   }
 
   function closePiece() {
     returnFocusRef.current = openCard.trigger
     setOpenCard(null)
+  }
+
+  function navigatePiece(step) {
+    const index = openCard.index + step
+    setOpenCard({ ...openCard, index, source: cardRefs.current[index] })
   }
 
   return (
@@ -84,13 +89,10 @@ export function About() {
         <AboutCardDialog
           piece={pieces[openCard.index]}
           index={openCard.index}
-          source={cardRefs.current[openCard.index]}
+          source={openCard.source}
           onClose={closePiece}
           count={pieces.length}
-          onNavigate={(step) => setOpenCard(current => ({
-            ...current,
-            index: current.index + step,
-          }))}
+          onNavigate={navigatePiece}
         />
       )}
     </section>

@@ -4,17 +4,19 @@ import compactPortrait from '../assets/reymark-intro-suit-480.webp'
 import { IntroOpening } from './IntroOpening.jsx'
 import './intro.css'
 
-export function Intro({ onExplore, onWork, playOpening }) {
+export function Intro({ onExplore, playOpening }) {
   const [opening, setOpening] = useState(playOpening)
+  const [prioritizePortrait] = useState(() => !location.hash || ['#intro', '#top', '#intro-title'].includes(location.hash))
   const finishOpening = useCallback(() => setOpening(false), [])
 
   return (
     <section className={opening ? 'intro intro--opening' : 'intro'} aria-labelledby="intro-title">
+      <div className="intro__crest" aria-hidden="true" />
       {opening && <IntroOpening onFinish={finishOpening} />}
       <div className="intro__foreground">
         <p className="intro__label">Personal Portfolio</p>
         <nav className="intro__nav" aria-label="Portfolio sections">
-          <a className="intro__work" href="#featured-projects" onClick={onWork}>Work</a>
+          <a className="intro__work" href="#featured-projects">Work</a>
           <a className="intro__contact" href="#contact">Contact</a>
         </nav>
 
@@ -33,11 +35,12 @@ export function Intro({ onExplore, onWork, playOpening }) {
           className="intro__portrait"
           src={portrait}
           srcSet={`${compactPortrait} 480w, ${portrait} 864w`}
-          sizes="(max-width: 480px) 35dvh, (max-width: 768px) 41dvh, min(51dvh, 39vw)"
+          sizes="(max-width: 480px) 35vh, (max-width: 768px) 41vh, min(51vh, 39vw)"
           width="864"
           height="1370"
           alt="Reymark De Castro in a suit and tie"
-          fetchPriority="high"
+          loading={prioritizePortrait ? 'eager' : 'lazy'}
+          fetchPriority={prioritizePortrait ? 'high' : undefined}
         />
 
         <div className="intro__nameplate">

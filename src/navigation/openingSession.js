@@ -1,5 +1,10 @@
 const openingKey = 'portfolio-opening-seen'
 
+export function navigationType() {
+  const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0])
+  return entry?.type
+}
+
 export function consumeOpeningVisit() {
   try {
     if (sessionStorage.getItem(openingKey)) return false
@@ -8,8 +13,8 @@ export function consumeOpeningVisit() {
     return false
   }
 
-  const navigation = performance.getEntriesByType('navigation')[0]
+  const navigation = navigationType()
   return !location.hash
-    && (!navigation || navigation.type === 'navigate')
+    && (!navigation || navigation === 'navigate')
     && matchMedia('(prefers-reduced-motion: no-preference)').matches
 }

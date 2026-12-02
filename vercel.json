@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/courses", "destination": "/certificates", "permanent": true },
+    { "source": "/project-iris", "destination": "/projects/iris", "permanent": true },
+    { "source": "/project-bantai", "destination": "/projects/bantai", "permanent": true },
+    { "source": "/project-deckd", "destination": "/projects/deckd", "permanent": true },
+    { "source": "/project-deconstruct", "destination": "/projects/deconstruct", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

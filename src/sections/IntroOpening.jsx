@@ -13,16 +13,16 @@ export function IntroOpening({ onFinish }) {
     const preference = matchMedia('(prefers-reduced-motion: reduce)')
 
     const animation = gsap.context(() => {
-      // The cut through the word becomes the opening onto the hero.
+      // The two halves meet briefly, then uncover the hero on the same color fields.
       gsap.timeline({ onComplete: onFinish })
         .fromTo(upper, { x: 0, y: 0, xPercent: -7, yPercent: 51 }, {
           xPercent: 0, yPercent: 0, duration: 0.52, ease: 'power3.out',
-        }, 0.04)
+        }, 0)
         .fromTo(lower, { x: 0, y: 0, xPercent: 7, yPercent: -51 }, {
           xPercent: 0, yPercent: 0, duration: 0.54, ease: 'power3.out',
-        }, 0.13)
-        .to(opening, { '--opening-top': '50%', duration: 0.83, ease: 'power2.inOut' }, 0.72)
-        .to(opening, { '--opening-bottom': '50%', duration: 0.94, ease: 'power2.inOut' }, 0.78)
+        }, 0.09)
+        .to(opening, { '--opening-top': '50%', duration: 0.75, ease: 'power2.inOut' }, 0.79)
+        .to(opening, { '--opening-bottom': '110%', duration: 0.8, ease: 'power2.inOut' }, 0.85)
     }, opening)
 
     function handleScroll() {

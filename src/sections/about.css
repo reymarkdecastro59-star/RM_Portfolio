@@ -158,6 +158,16 @@
   box-shadow: inset 0 0 0 1px currentColor;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .about__card-open {
+    transition: scale 140ms var(--feedback-ease);
+  }
+
+  .about__card:active .about__card-open {
+    scale: 0.88;
+  }
+}
+
 .about__feedback {
   position: absolute;
   inset: 84% 0 auto;
@@ -186,6 +196,12 @@
 @media (max-width: 48rem) {
   .intro-about--active .about__feedback {
     inset-inline: -10%;
+  }
+}
+
+@media (max-width: 48rem) and (orientation: portrait) {
+  .about__card-label {
+    font-size: clamp(0.875rem, 2.35vw, 1.1rem);
   }
 }
 

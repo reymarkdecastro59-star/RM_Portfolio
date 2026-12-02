@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { credentialCategories, credentials } from '../data/credentials.js'
+import { animatePaperLift, animatePaperReturn, paperPose, prefersReducedMotion } from './paperDialogMotion.js'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
 
@@ -7,44 +8,69 @@ function CredentialDate({ date }) {
   return <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
 }
 
-function CredentialPreview({ credential, onClose }) {
+function CredentialPreview({ credential, source, tone, onClose }) {
   const dialog = useRef(null)
-  const [enlarged, setEnlarged] = useState(false)
+  const lift = useRef(null)
+  const returning = useRef(null)
 
   useLayoutEffect(() => {
-    if (!dialog.current.open) dialog.current.showModal()
-  }, [])
+    const preview = dialog.current
+    if (!preview.open) preview.showModal()
+    if (prefersReducedMotion()) return
+
+    const animation = animatePaperLift(preview, source)
+    lift.current = animation
+    return () => {
+      animation.cancel()
+      returning.current?.cancel()
+    }
+  }, [source])
+
+  async function dismissPreview() {
+    const preview = dialog.current
+    if (!preview.open || returning.current) return
+    if (prefersReducedMotion()) {
+      preview.close()
+      return
+    }
+
+    preview.dataset.returning = ''
+    const animation = animatePaperReturn(preview, paperPose(preview, source), lift.current)
+    returning.current = animation
+    try {
+      await animation.finished
+    } catch {
+      return
+    }
+    preview.close()
+  }
 
   return (
-    <dialog className="credential-preview" ref={dialog} onClose={onClose} aria-labelledby="credential-preview-title">
-      <form method="dialog">
-        <button className="credential-preview__close" aria-label="Close certificate preview">×</button>
-      </form>
+    <dialog
+      className="credential-preview"
+      data-tone={tone}
+      ref={dialog}
+      onClose={onClose}
+      onCancel={event => {
+        event.preventDefault()
+        dismissPreview()
+      }}
+      aria-labelledby="credential-preview-title"
+    >
+      <button className="credential-preview__close" type="button" aria-label="Close certificate preview" onClick={dismissPreview}>×</button>
       <header className="credential-preview__heading">
         <p>{credential.issuer}</p>
         <h2 id="credential-preview-title">{credential.title}</h2>
         <p>Completed <CredentialDate date={credential.completed} /></p>
       </header>
-      <div
-        className="credential-preview__document"
-        id="credential-preview-document"
-        data-enlarged={enlarged}
-        tabIndex={enlarged ? 0 : undefined}
-        role={enlarged ? 'region' : undefined}
-        aria-label={enlarged ? 'Enlarged certificate, scroll to inspect' : undefined}
-      >
-        <img className="credential-preview__image" src={credential.image} alt={`${credential.title} certificate`} />
+      <div className="credential-preview__document">
+        <img className="credential-preview__image" src={credential.image} alt={`${credential.title} certificate`} decoding="async" />
       </div>
-      <div className="credential-preview__actions">
-        <button className="credential-preview__action" type="button" aria-controls="credential-preview-document" onClick={() => setEnlarged(value => !value)}>
-          {enlarged ? 'Fit to window' : 'Enlarge certificate'}
-        </button>
-        {credential.courseHref && (
-          <a className="credential-preview__action credential-preview__action--secondary" href={credential.courseHref}>
-            View course <span aria-hidden="true">↗</span>
-          </a>
-        )}
-      </div>
+      {credential.courseHref && (
+        <a className="credential-preview__action" href={credential.courseHref}>
+          View course <span aria-hidden="true">↗</span>
+        </a>
+      )}
     </dialog>
   )
 }
@@ -52,12 +78,11 @@ function CredentialPreview({ credential, onClose }) {
 export function Credentials() {
   const [category, setCategory] = useState('All')
   const [selected, setSelected] = useState(null)
-  const opener = useRef(null)
   const visible = category === 'All' ? credentials : credentials.filter(credential => credential.category === category)
 
   function closePreview() {
     setSelected(null)
-    opener.current?.focus({ preventScroll: true })
+    selected?.trigger.focus({ preventScroll: true })
   }
 
   return (
@@ -76,15 +101,17 @@ export function Credentials() {
       </div>
       {visible.length ? (
         <ul className="credential-gallery__grid">
-          {visible.map(credential => (
+          {visible.map((credential, index) => (
             <li key={credential.id}>
               <button
                 type="button"
                 className="credential-card"
+                data-tone={index % 2 === 0 ? 'teal' : 'burgundy'}
                 aria-haspopup="dialog"
                 onClick={event => {
-                  opener.current = event.currentTarget
-                  setSelected(credential)
+                  const trigger = event.currentTarget
+                  const source = trigger.querySelector('.credential-card__image')
+                  setSelected({ credential, trigger, source, tone: trigger.dataset.tone })
                 }}
               >
                 <span className="credential-card__image" aria-hidden="true">
@@ -99,7 +126,7 @@ export function Credentials() {
           ))}
         </ul>
       ) : <p>No completions in this category.</p>}
-      {selected && <CredentialPreview credential={selected} onClose={closePreview} />}
+      {selected && <CredentialPreview credential={selected.credential} source={selected.source} tone={selected.tone} onClose={closePreview} />}
     </section>
   )
 }

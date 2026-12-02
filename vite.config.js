@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
+import { portfolioMetadata } from './scripts/site-metadata.js'
+import { localRoutes } from './scripts/local-routes.js'
 
 const transitionRenderGate = {
   name: 'transition-render-gate',
@@ -15,8 +17,8 @@ const transitionRenderGate = {
 }
 
 export default defineConfig({
-  base: './',
-  plugins: [react(), transitionRenderGate],
+  appType: 'mpa',
+  plugins: [react(), localRoutes(), transitionRenderGate, portfolioMetadata()],
   build: {
     rolldownOptions: {
       input: {

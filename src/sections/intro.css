@@ -9,14 +9,13 @@
   --edge: 4cqw;
 }
 
-.intro::before {
+.intro__crest {
   position: absolute;
   z-index: -1;
   inset: 0;
   background: var(--paper-field);
   clip-path: polygon(0 0, 100% 0, 100% 18%, 90% 18%, 80% 22%, 70% 29%, 60% 38%, 50% 47%, 40% 54%, 30% 59%, 20% 61%, 10% 62%, 0 61%);
   clip-path: shape(from 0 0, line to 100% 0, line to 100% 18%, curve to 48% 48% with 76% 15% / 66% 36%, curve to 0 61% with 33% 58% / 18% 64%, close);
-  content: '';
 }
 
 .intro__foreground {
@@ -61,14 +60,14 @@
 }
 
 .intro__title em {
-  inset: 36% auto auto 17.5%;
+  inset: 32% auto auto 17.5%;
   font: italic 700 0.49em var(--font-script);
   letter-spacing: -0.065em;
 }
 
 .intro__reality {
-  /* Align the visible letter tops with the cream wave. */
-  inset: calc(61.2% - 0.19em) auto auto var(--edge);
+  /* Set the R and E against the cream crest. */
+  inset: calc(61.7% - 0.19em) auto auto calc(var(--edge) - 1.2cqw);
   color: var(--cream);
 }
 
@@ -197,7 +196,7 @@
     --edge: 5cqw;
   }
 
-  .intro::before {
+  .intro__crest {
     clip-path: polygon(0 0, 100% 0, 100% 17%, 84% 18%, 62% 25%, 42% 37%, 20% 44%, 0 46%);
     clip-path: shape(from 0 0, line to 100% 0, line to 100% 17%, curve to 0 46% with 57% 16% / 48% 46%, close);
   }
@@ -211,12 +210,12 @@
   }
 
   .intro__title em {
-    inset: 28% auto auto 15%;
+    inset: 26% auto auto 15%;
     font-size: 0.57em;
   }
 
   .intro__reality {
-    inset-block-start: calc(46% - 0.22em);
+    inset-block-start: calc(45% - 0.19em);
   }
 
   .intro__note {

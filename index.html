@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Reymark De Castro | Portfolio</title>
+    <!-- Start the LCP image request while the main module is still loading. -->
+    <link rel="preload" as="image" imagesrcset="/src/assets/reymark-intro-suit-480.webp 480w, /src/assets/reymark-intro-suit.webp 864w" imagesizes="(max-width: 480px) 35vh, (max-width: 768px) 41vh, min(51vh, 39vw)" fetchpriority="high" />
     <link rel="stylesheet" href="/src/sections/archive-transition.css" />
     <link rel="stylesheet" href="/src/sections/project-transition.css" />
     <link rel="stylesheet" href="/src/sections/page-transition.css" />

@@ -1,35 +1,29 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { featuredProjects, projectHref } from '../data/featuredProjects.js'
-import bantaiCover from '../assets/projects/bantai-personal.webp'
-import bantaiPreview from '../assets/projects/bantai-featured.webp'
+import { featuredProjects } from '../data/featuredProjects.js'
+import { pageVisit } from '../navigation/pageVisit.js'
+import { pagePaths, projectPath } from '../navigation/siteRoutes.js'
+import { projectCovers } from '../data/projectCovers.js'
 import bantaiPhone from '../assets/projects/bantai-android-scam-warning.webp'
-import deckdCover from '../assets/projects/deckd-landing.webp'
-import deckdPreview from '../assets/projects/deckd-featured.webp'
 import deckdDashboard from '../assets/projects/deckd-dashboard.webp'
-import irisCover from '../assets/projects/iris-dashboard.webp'
-import irisPreview from '../assets/projects/iris-featured.webp'
 import irisPhone from '../assets/projects/iris-mobile-home.webp'
 import { restoreReturnFocus } from '../navigation/restoreReturnFocus.js'
 import './projects.css'
 
 const exhibits = {
   iris: {
-    cover: irisCover, preview: irisPreview, width: 1425, height: 900,
     coverAlt: 'IRIS web console with camera status, hardware readings, and recent detections',
     detail: { src: irisPhone, width: 650, height: 1409, alt: 'IRIS mobile app with a live camera preview' },
     format: 'Web console & mobile app',
     intro: 'A live feed is only half the story. IRIS brings the camera, its health, and recent detections into view.',
   },
   bantai: {
-    cover: bantaiCover, preview: bantaiPreview, width: 1440, height: 732,
     coverAlt: 'BantAI landing page previewing a suspicious message and its explanation',
     detail: { src: bantaiPhone, width: 638, height: 1440, alt: 'BantAI Android conversation flagged as a likely scam' },
     format: 'Thesis · Android & web',
     intro: 'A scam warning should explain itself. BantAI gives people a reason to think twice before tapping.',
   },
   deckd: {
-    cover: deckdCover, preview: deckdPreview, width: 1425, height: 900,
     coverAlt: 'Deck’D light-mode landing page beside a 3D game card track',
     detail: { src: deckdDashboard, width: 1425, height: 900, alt: 'Deck’D activity dashboard with sample game data' },
     format: 'Game discovery · Web',
@@ -45,26 +39,28 @@ function hashProject() {
 function initialProject() {
   const selected = hashProject()
     || new URLSearchParams(window.location.search).get('project')
+    || pageVisit().project
     || window.history.state?.portfolioProject
   return featuredProjects.some(project => project.id === selected) ? selected : featuredProjects[0].id
 }
 
 function ProjectExhibit({ project, active }) {
   const { id, name, archiveTitle } = project
-  const { cover, preview, width, height, coverAlt, detail, format, intro } = exhibits[id]
+  const { src: cover, preview, width, height } = projectCovers[id]
+  const { coverAlt, detail, format, intro } = exhibits[id]
 
   return (
     <div id={`work-${id}`} className="projects__panel" role="tabpanel" aria-labelledby={`pick-${id}`} hidden={!active} inert={!active}>
-      <a className="projects__exhibit" href={projectHref(id, 'featured')} data-project-card={id} aria-labelledby={`project-name-${id} read-${id}`}>
-        <div className="projects__field" aria-hidden="true" />
+      <a className="projects__exhibit" href={projectPath(id)} data-project-card={id}>
+        <div className="projects__field" aria-hidden="true"><span className="projects__pattern" /></div>
         <header className="projects__caption">
-          <h3 id={`project-name-${id}`}>{archiveTitle ?? name}</h3>
+          <h3>{archiveTitle ?? name}</h3>
           <p>{format}</p>
         </header>
         <div className="projects__aperture">
           <figure className="projects__screens">
-            {active && (
-              <>
+            <div className="projects__screen-layer projects__screen-layer--main">
+              {active && (
                 <img
                   className="projects__main-screen"
                   src={cover}
@@ -76,14 +72,16 @@ function ProjectExhibit({ project, active }) {
                   loading="lazy"
                   decoding="async"
                 />
-                <img className="projects__detail-screen" {...detail} loading="lazy" decoding="async" />
-              </>
-            )}
+              )}
+            </div>
+            <div className="projects__screen-layer projects__screen-layer--detail">
+              {active && <img className="projects__detail-screen" {...detail} loading="lazy" decoding="async" />}
+            </div>
           </figure>
         </div>
         <div className="projects__notes">
           <p>{intro}</p>
-          <span id={`read-${id}`}>Read case study <span aria-hidden="true">↗</span></span>
+          <span>Read case study <span aria-hidden="true">↗</span></span>
         </div>
       </a>
     </div>
@@ -92,13 +90,16 @@ function ProjectExhibit({ project, active }) {
 
 export function Projects() {
   const section = useRef(null)
-  const animateChange = useRef(false)
+  const revealDirection = useRef(0)
   const followBookmark = useRef(false)
   const [selected, setSelected] = useState(initialProject)
 
   function selectProject(id) {
     if (id === selected) return
-    animateChange.current = true
+    revealDirection.current = Math.sign(
+      featuredProjects.findIndex(project => project.id === id)
+      - featuredProjects.findIndex(project => project.id === selected),
+    )
     const url = new URL(window.location.href)
     if (hashProject()) url.hash = `work-${id}`
     if (url.searchParams.has('project')) url.searchParams.set('project', id)
@@ -136,13 +137,12 @@ export function Projects() {
   }, [])
 
   useEffect(() => {
-    if (window.location.hash !== '#featured-projects') return
-
-    const params = new URLSearchParams(window.location.search)
-    const target = params.get('from') === 'archive'
+    const visit = pageVisit()
+    if (visit.section !== 'featured-projects') return
+    const target = visit.source === 'archive'
       ? section.current.querySelector('.projects__archive-link')
       : [...section.current.querySelectorAll('[data-project-card]')]
-        .find(link => link.dataset.projectCard === params.get('project'))
+        .find(link => link.dataset.projectCard === visit.project)
     return restoreReturnFocus(target)
   }, [])
 
@@ -152,22 +152,22 @@ export function Projects() {
       document.getElementById(`work-${selected}`).scrollIntoView({ behavior: 'instant' })
     }
 
-    if (!animateChange.current) return
-    animateChange.current = false
+    const direction = revealDirection.current
+    if (!direction) return
+    revealDirection.current = 0
     const motion = gsap.matchMedia(section.current)
 
     motion.add('(prefers-reduced-motion: no-preference)', () => {
       const exhibit = section.current.querySelector(`[data-project-card="${selected}"]`)
       gsap.timeline()
-        .fromTo(exhibit.querySelector('.projects__screens'), {
-          clipPath: 'polygon(0 0, 26% 0, 42% 100%, 0 100%)', x: -12,
+        .fromTo(exhibit.querySelector('.projects__main-screen'), {
+          x: 16 * direction, opacity: 0.84,
         }, {
-          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', x: 0,
-          duration: 0.4, ease: 'power2.out', clearProps: 'clipPath,transform',
-        })
-        .fromTo(exhibit.querySelector('h3'), { y: 11 }, {
-          y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform',
-        }, 0.12)
+          x: 0, opacity: 1, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity',
+        }, 0)
+        .fromTo(exhibit.querySelector('.projects__detail-screen'), {
+          x: -10 * direction, y: 8,
+        }, { x: 0, y: 0, duration: 0.29, ease: 'power3.out', clearProps: 'transform' }, 0)
     })
 
     return () => motion.revert()
@@ -184,6 +184,7 @@ export function Projects() {
 
         <div className="projects__viewer" data-exhibit={selected}>
           <div className="projects__selector" role="tablist" aria-label="Choose a featured project">
+            <span className="projects__selector-rule" aria-hidden="true" />
             {featuredProjects.map(({ id, name, archiveTitle }, index) => (
               <button
                 type="button"
@@ -203,7 +204,7 @@ export function Projects() {
           {featuredProjects.map(project => <ProjectExhibit key={project.id} project={project} active={selected === project.id} />)}
         </div>
 
-        <a className="projects__archive-link" href="./archive.html">
+        <a className="projects__archive-link" href={pagePaths.archive}>
           <strong>The rest of my work</strong>
           <span>Open the Archive <span aria-hidden="true">↗</span></span>
         </a>

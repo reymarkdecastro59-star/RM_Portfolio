@@ -1,6 +1,6 @@
 # Reymark De Castro · Portfolio
 
-A static portfolio built with React, Vite, CSS, and GSAP ScrollTrigger. It includes an interactive About section, featured projects and an archive, individual case studies, a technology inventory, education and research, course certificates, and contact through GitHub.
+A static React portfolio built with Vite, CSS, and GSAP ScrollTrigger. It includes featured work, case studies, education and research, course certificates, and contact links with a public CV.
 
 ## Run locally
 
@@ -11,18 +11,43 @@ npm ci
 npm run dev
 ```
 
-To check the production output, run `npm run build` and then `npm run preview`. Vite writes the site to `dist/` with relative asset URLs so it can be hosted at a root path or under a repository path.
+Use the same checks as CI before a release.
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+npm run check:build
+npm run preview
+```
+
+Oxlint checks the application and build scripts. TypeScript checks the JavaScript and JSX under `src/` without generating files. The build check tests the HTML entry points, their asset paths, indexing metadata, and the public PDF.
+
+## Site URLs
+
+- `/` is the portfolio. Its section controls scroll in place, and shared section bookmarks such as `/#contact` still work.
+- `/archive` lists all case studies. Individual case studies use `/projects/<slug>`.
+- `/research`, `/education`, and `/certificates` open the corresponding pages.
+
+Archive filters and the source of a case-study visit are kept in browser state. This lets the Back link restore the selected project or filter while visitors can share the same case-study URL from anywhere. A case study opened directly provides a link back to the archive.
 
 ## Deploy
 
-Configure the static host to run `npm run build` and publish `dist/`. The build produces separate HTML entry points for the portfolio, archive, case studies, research, education, and course certificates.
+Vercel serves `dist/` at the root of the selected domain as a multi-page Vite site. Its clean URL setting serves the static HTML files at extensionless routes. Each case study has static metadata. Older `project-<slug>.html`, `project.html?id=…`, and `courses.html` links still reach the associated case study or certificates. Use Vite's dev or preview server locally to exercise the same public paths.
+
+Set `SITE_URL` in the production build environment to specify the public HTTPS origin. Without it, the build uses Vercel’s `VERCEL_PROJECT_PRODUCTION_URL`. Hosted previews omit the sitemap and allow crawlers to read their `noindex` tags. Indexable builds generate a sitemap for the canonical pages. Submit `sitemap.xml` after checking it on the public deployment.
+
+After deployment, check the main page, each case-study URL and its return link, the CV download, the sitemap, and the social preview using the actual HTTPS domain. Open a missing route and confirm it displays the custom error page with an HTTP 404 status. The site’s social image is `public/portfolio-share.jpg`.
 
 ## Where to make changes
 
 - `src/App.jsx` sets the page order.
 - `src/sections/IntroAboutTransition.jsx` owns the shared pinned scroll timeline.
+- `src/sections/editorialMotion.js` owns the scroll choreography for Work, Stack, Beyond, and Contact.
 - `src/sections/About.jsx` holds the three About card entries.
 - `src/sections/AboutCardDialog.jsx` handles opening a card and exchanging it for the next or previous paper.
-- `src/assets` keeps the original portrait PNG and the WebP files served by the site.
+- `src/assets` contains source photography and responsive WebP assets.
+- `scripts/site-metadata.js` generates the static share metadata and case-study entry points.
+- `src/navigation/siteRoutes.js` defines the public paths. `src/navigation/pageVisit.js` carries return context across documents.
 
-For a new change, create a branch, check phone and desktop layouts, run the production build, then open a pull request. GitHub Actions installs from the lockfile and builds on pushes to `main` and pull requests.
+Verify scroll reversals, responsive layouts, keyboard focus, and reduced motion when changing a scene. GitHub Actions runs the static checks on pushes to `main` and on pull requests.
