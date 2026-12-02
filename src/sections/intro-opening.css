@@ -58,21 +58,18 @@
 
 .intro-opening__word span {
   display: block;
+  transform: translate(var(--opening-word-x), var(--opening-word-y));
   will-change: transform, opacity;
 }
 
 .intro-opening__upper {
+  --opening-word-x: -7%;
+  --opening-word-y: 51%;
   clip-path: inset(0 -5% 50% -5%);
 }
 
-.intro-opening__upper > span {
-  transform: translate(-7%, 51%);
-}
-
 .intro-opening__lower {
+  --opening-word-x: 7%;
+  --opening-word-y: -51%;
   clip-path: inset(50% -5% 0 -5%);
-}
-
-.intro-opening__lower > span {
-  transform: translate(7%, -51%);
 }
