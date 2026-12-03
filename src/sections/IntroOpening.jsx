@@ -6,7 +6,6 @@ export function IntroOpening({ onPrepare, onFinish }) {
 
   useLayoutEffect(() => {
     const opening = openingRef.current
-    const intro = opening.parentElement
     const upper = opening.querySelector('.intro-opening__upper > span')
     const lower = opening.querySelector('.intro-opening__lower > span')
     const upperField = opening.querySelector('.intro-opening__field--upper')
@@ -58,9 +57,6 @@ export function IntroOpening({ onPrepare, onFinish }) {
       if (window.scrollY !== 0) onFinish()
     }
 
-    function handleClick(event) {
-      if (event.target.closest('.intro__nav a, .intro__explore')) onFinish()
-    }
 
     function handleKey(event) {
       if (event.key === 'Escape' || event.key === 'Tab') onFinish()
@@ -74,8 +70,6 @@ export function IntroOpening({ onPrepare, onFinish }) {
     window.addEventListener('keydown', handleKey)
     window.addEventListener('pageshow', handlePageShow)
     preference.addEventListener('change', onFinish)
-    // Preparing the pin moves the stage, so wait for the click to finish pairing pointer events.
-    intro.addEventListener('click', handleClick, true)
 
     return () => {
       cancelled = true
@@ -84,7 +78,6 @@ export function IntroOpening({ onPrepare, onFinish }) {
       window.removeEventListener('keydown', handleKey)
       window.removeEventListener('pageshow', handlePageShow)
       preference.removeEventListener('change', onFinish)
-      intro.removeEventListener('click', handleClick, true)
       animations.forEach(animation => animation.cancel())
     }
   }, [onPrepare, onFinish])

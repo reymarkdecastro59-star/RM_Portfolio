@@ -2,12 +2,6 @@
   pointer-events: none;
 }
 
-.intro--opening .intro__nav,
-.intro--opening .intro__explore {
-  z-index: 5;
-  pointer-events: auto;
-}
-
 .intro-opening {
   position: absolute;
   z-index: 4;
