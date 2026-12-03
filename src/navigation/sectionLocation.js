@@ -1,3 +1,5 @@
+import { cancelSectionTurn, turnToSection } from './sectionTurn.js'
+
 const workSection = 'featured-projects'
 const introSection = 'intro'
 export const editorialSectionIds = [workSection, 'tech-stack', 'beyond', 'contact']
@@ -29,10 +31,19 @@ export function followSectionLink(event) {
   if (!section || (id !== introSection && !sectionIds.includes(id))) return
 
   event.preventDefault()
-  startSectionVisit(id)
-  section.scrollIntoView({ behavior: 'instant' })
-  const destination = id === 'about' ? document.getElementById('about-title') : section
-  destination.focus({ preventScroll: true })
+  const navigate = () => {
+    startSectionVisit(id)
+    section.scrollIntoView({ behavior: 'instant' })
+    const destination = id === 'about' ? document.getElementById('about-title') : section
+    destination.focus({ preventScroll: true })
+  }
+
+  const direction = link.dataset.sectionTurn
+  if (direction) void turnToSection(direction, navigate)
+  else {
+    cancelSectionTurn()
+    navigate()
+  }
 }
 
 function sectionForHash(hash) {

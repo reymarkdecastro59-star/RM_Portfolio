@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { About } from './About.jsx'
 import { Intro } from './Intro.jsx'
 import { editorialSectionIds, horizontalAbout, interactiveAbout, isSectionActivation, sectionReadingLine, startSectionVisit } from '../navigation/sectionLocation.js'
-import { pageVisit } from '../navigation/pageVisit.js'
+import { pageVisit, updatePageVisit } from '../navigation/pageVisit.js'
 import './intro-about-transition.css'
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
@@ -46,6 +46,19 @@ function watchSceneGestures(trigger) {
     finishGlide()
   }
 
+  function glideTo(y, duration, ease, onArrival = () => {}) {
+    glide = gsap.to(window, {
+      scrollTo: { y, autoKill: true },
+      duration,
+      ease,
+      onComplete() {
+        finishGlide()
+        onArrival()
+      },
+      onInterrupt: finishGlide,
+    })
+  }
+
   function settle() {
     armed = false
     if (!direction || document.querySelector('dialog:modal')) return
@@ -60,13 +73,7 @@ function watchSceneGestures(trigger) {
     const destination = direction > 0
       ? (fromPreview < 0 ? PREVIEW_PROGRESS : CARDS_PROGRESS)
       : (fromPreview > 0 ? PREVIEW_PROGRESS : 0)
-    glide = gsap.to(window, {
-      scrollTo: { y: Math.ceil(trigger.start + travel * destination), autoKill: true },
-      duration: fromPreview < 0 ? 0.95 : 1.65,
-      ease: 'sine.inOut',
-      onComplete: finishGlide,
-      onInterrupt: finishGlide,
-    })
+    glideTo(Math.ceil(trigger.start + travel * destination), fromPreview < 0 ? 0.95 : 1.65, 'sine.inOut')
   }
 
   function schedule() {
@@ -113,9 +120,12 @@ function watchSceneGestures(trigger) {
     cancel()
   }, options)
   window.addEventListener('resize', cancel, options)
+  window.addEventListener('popstate', cancel, options)
+  window.addEventListener('pagehide', cancel, options)
 
   return {
     cancel,
+    glideTo,
     dispose() {
       listeners.abort()
       cancel()
@@ -123,10 +133,14 @@ function watchSceneGestures(trigger) {
   }
 }
 
-function scrollToFrame(trigger, label) {
+function framePosition(trigger, label) {
   // Round up so pixel-based scrolling reaches the reveal keyframe.
   const progress = trigger.animation.labels[label] / trigger.animation.duration()
-  trigger.scroll(Math.ceil(trigger.start + (trigger.end - trigger.start) * progress))
+  return Math.ceil(trigger.start + (trigger.end - trigger.start) * progress)
+}
+
+function scrollToFrame(trigger, label) {
+  trigger.scroll(framePosition(trigger, label))
   ScrollTrigger.update()
 }
 
@@ -136,7 +150,7 @@ export function IntroAboutTransition({ playOpening }) {
   const prepareMotionRef = useRef(null)
   const prepareMotion = useCallback(() => prepareMotionRef.current?.(), [])
 
-  function followSceneLink(event, frame, heading) {
+  function followSceneLink(event, frame, animate = false) {
     if (!isSectionActivation(event)) return
     prepareMotion()
     const visitFrame = visitFrameRef.current
@@ -144,8 +158,11 @@ export function IntroAboutTransition({ playOpening }) {
 
     event.preventDefault()
     startSectionVisit('about', { ...window.history.state, portfolioAboutFrame: frame })
-    visitFrame(frame)
-    stageRef.current.querySelector(heading).focus({ preventScroll: true })
+    visitFrame(frame, animate, () => {
+      // Section tracking follows the live viewport while the glide is between sections.
+      if (animate) updatePageVisit({ section: 'about' })
+      stageRef.current.querySelector('#about-title').focus({ preventScroll: true })
+    })
   }
 
   function handleExplore(event) {
@@ -153,7 +170,7 @@ export function IntroAboutTransition({ playOpening }) {
     const nativeEvent = event.nativeEvent
     const keyboard = event.detail === 0 || ('pointerType' in nativeEvent && nativeEvent.pointerType === '')
     const frame = keyboard ? interactiveAbout : horizontalAbout
-    followSceneLink(event, frame, '#about-title')
+    followSceneLink(event, frame, true)
   }
 
   useLayoutEffect(() => {
@@ -335,9 +352,17 @@ export function IntroAboutTransition({ playOpening }) {
       const trigger = timeline.scrollTrigger
       ScrollTrigger.refresh()
       const gestures = watchSceneGestures(trigger)
-      function visitFrame(frame) {
+      function visitFrame(frame, animate = false, onArrival = () => {}) {
         gestures.cancel()
+        if (animate) {
+          gestures.glideTo(framePosition(trigger, frame), frame === interactiveAbout ? 0.85 : 0.68, 'power2.inOut', () => {
+            ScrollTrigger.update()
+            onArrival()
+          })
+          return
+        }
         scrollToFrame(trigger, frame)
+        onArrival()
       }
       visitFrameRef.current = visitFrame
 
@@ -400,7 +425,7 @@ export function IntroAboutTransition({ playOpening }) {
       }}>
         <summary>Skip to a section</summary>
         <nav aria-label="Section shortcuts">
-          <a href="#about" onClick={event => followSceneLink(event, interactiveAbout, '#about-title')}>About me</a>
+          <a href="#about" onClick={event => followSceneLink(event, interactiveAbout)}>About me</a>
           <a href="#featured-projects">Featured projects</a>
           <a href="#tech-stack">My Stack</a>
           <a href="#beyond">Beyond the code</a>

@@ -52,7 +52,7 @@ export function Contact() {
         <footer className="contact__footer">
           <div className="contact__footer-inner contact__rail">
             <small>© {copyrightYear} Reymark De Castro</small>
-            <a href="#intro">Back to intro <span aria-hidden="true">↑</span></a>
+            <a href="#intro" data-section-turn="back">Back to intro <span aria-hidden="true">↑</span></a>
           </div>
         </footer>
       </div>
