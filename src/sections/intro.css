@@ -23,9 +23,7 @@
   inset: 0;
 }
 
-.intro__label,
-.intro__contact,
-.intro__note,
+.intro__masthead,
 .intro__nameplate,
 .intro__explore,
 .intro__title > *,
@@ -33,12 +31,13 @@
   position: absolute;
 }
 
-.intro__label {
-  inset: 4% auto auto var(--edge);
-  margin: 0;
-  color: var(--teal);
-  font-size: clamp(0.75rem, 1.35cqw, 1.1rem);
-  font-weight: 600;
+.intro__masthead {
+  z-index: 3;
+  inset: 2% var(--edge) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, max-content);
+  align-items: start;
+  column-gap: 0.75rem;
 }
 
 .intro__title {
@@ -51,7 +50,7 @@
 }
 
 .intro__ideas {
-  inset: 8% auto auto 2.8cqw;
+  inset: max(8%, 3rem) auto auto 2.8cqw;
   /* Tight tracking lets the last glyph extend past the text's advance width. */
   padding-inline-end: 0.08em;
   background: linear-gradient(11deg, var(--burgundy) 25%, var(--teal) 26% 59%, var(--burgundy) 60%);
@@ -72,23 +71,50 @@
 }
 
 .intro__note {
-  inset: 18% auto auto 62.5%;
   display: grid;
-  gap: 0.15em;
-  max-inline-size: 13cqw;
+  gap: 0.2rem;
   margin: 0;
   color: var(--teal);
-  font-size: clamp(0.75rem, 1.2cqw, 1.1rem);
-  line-height: 1.12;
+  font-size: clamp(0.8125rem, 1.12cqw, 1rem);
+  line-height: 1.24;
 }
 
-.intro__note span {
-  border-bottom: 1px solid currentColor;
+.intro__explore-label > span {
+  font-size: clamp(0.625rem, 0.85cqw, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.intro__note-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.intro__note-label::before {
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border-radius: 50%;
+  background: var(--burgundy);
+  content: '';
 }
 
 .intro__note em {
-  font-family: Georgia, serif;
-  font-weight: 700;
+  font-family: var(--font-script);
+}
+
+.intro__note em > span {
+  display: inline-block;
+}
+
+.intro__note em > span + span {
+  color: var(--burgundy);
 }
 
 .intro__portrait {
@@ -138,27 +164,49 @@
   display: inline-flex;
   min-block-size: 2.75rem;
   align-items: center;
-  gap: 0.5em;
-  padding-inline: 1em;
   color: var(--cream);
-  font-size: clamp(0.8rem, 1.35cqw, 1.125rem);
   text-decoration: none;
 }
 
 .intro__contact {
-  inset: 2% var(--edge) auto auto;
+  justify-self: end;
+  padding-inline: 1em;
   background: var(--teal);
+  font-size: clamp(0.8rem, 1.35cqw, 1.125rem);
   font-weight: 700;
 }
 
 .intro__explore {
   inset: auto auto 4% var(--edge);
-  border: 1px solid currentColor;
-  background: var(--burgundy);
+  gap: clamp(0.6rem, 1cqw, 1rem);
+  padding-block: 0.25rem;
 }
 
-.intro a:hover {
+.intro__explore-label {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.intro__explore-label em {
+  font: italic 700 clamp(1.25rem, 2.1cqw, 2rem)/1.05 var(--font-script);
+}
+
+.intro__explore-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.intro__contact:hover,
+.intro__explore:hover em,
+.intro__explore:focus-visible em {
   text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -168,6 +216,16 @@
 
   .intro a:active {
     scale: 0.97;
+  }
+
+  .intro__explore-arrow {
+    transition: translate 200ms var(--feedback-ease);
+  }
+
+  @media (hover: hover) {
+    .intro__explore:hover .intro__explore-arrow {
+      translate: 0 0.18rem;
+    }
   }
 }
 
@@ -192,7 +250,7 @@
   }
 
   .intro__ideas {
-    inset: 13% auto auto var(--edge);
+    inset: max(13%, 3rem) auto auto var(--edge);
   }
 
   .intro__title em {
@@ -202,11 +260,6 @@
 
   .intro__reality {
     inset-block-start: calc(45% - 0.19em);
-  }
-
-  .intro__note {
-    inset: max(10.5%, calc(2% + 3.25rem)) var(--edge) auto auto;
-    max-inline-size: 31%;
   }
 
   .intro__portrait {
@@ -237,26 +290,8 @@
 }
 
 @media (max-width: 30rem) and (max-height: 40rem) {
-  .intro__note {
-    inset-inline: 52% auto;
-    max-inline-size: 34%;
-  }
-
   .intro__nameplate {
     inset-block-end: 15%;
-  }
-}
-
-@media (min-width: 48.01rem) and (max-height: 32rem) {
-  .intro__note {
-    inset-inline-start: 46%;
-  }
-}
-
-@media (max-width: 48rem) and (max-height: 32rem) and (orientation: landscape) {
-  .intro__note {
-    inset-inline: 40% auto;
-    max-inline-size: min(24%, 10rem);
   }
 }
 

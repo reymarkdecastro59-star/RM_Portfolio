@@ -1,0 +1,11 @@
+.section-turn {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: linear-gradient(var(--cream) 0.65rem, transparent 0.65rem), var(--ink-field);
+  pointer-events: none;
+}
+
+.section-turn[data-direction='back'] {
+  background: linear-gradient(to top, var(--burgundy) 0.65rem, transparent 0.65rem), var(--paper-field);
+}

@@ -17,21 +17,21 @@ export function Intro({ onExplore, onPrepareOpening, playOpening }) {
       <div className="intro__crest" aria-hidden="true" />
       {opening && <IntroOpening onPrepare={onPrepareOpening} onFinish={finishOpening} />}
       <div className="intro__foreground">
-        <p className="intro__label">Personal Portfolio</p>
-        {!opening && (
-          <a className="intro__contact" href="#contact">Contact</a>
-        )}
+        <header className="intro__masthead">
+          <p className="intro__note">
+            <span className="intro__note-label">01 — Introduction</span>
+            <em><span>Curious by nature.</span>{' '}<span>Driven by creation.</span></em>
+          </p>
+          {!opening && (
+            <a className="intro__contact" href="#contact" data-section-turn="forward">Contact</a>
+          )}
+        </header>
 
         <h1 className="intro__title" id="intro-title">
           <span className="intro__ideas">Ideas</span>{' '}
           <em>into</em>{' '}
           <span className="intro__reality">Reality</span>
         </h1>
-
-        <p className="intro__note">
-          <span>01 - Introduction</span>
-          <em>Curious by nature, driven by creation</em>
-        </p>
 
         <img
           className="intro__portrait"
@@ -48,12 +48,15 @@ export function Intro({ onExplore, onPrepareOpening, playOpening }) {
         <div className="intro__nameplate">
           <span>Introducing / 001</span>
           <strong>Reymark De Castro</strong>
-          <span>4th Year BSCS Student - DLSL</span>
+          <span>Aspiring Software Developer</span>
         </div>
 
         {!opening && (
           <a className="intro__explore" href="#about" onClick={onExplore}>
-            Explore <span aria-hidden="true">↓</span>
+            <span className="intro__explore-label">
+              <span>Scroll to</span>{' '}<em>Explore</em>
+            </span>
+            <span className="intro__explore-arrow" aria-hidden="true">↓</span>
           </a>
         )}
       </div>
