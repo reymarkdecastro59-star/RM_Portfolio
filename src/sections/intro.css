@@ -24,7 +24,7 @@
 }
 
 .intro__label,
-.intro__nav,
+.intro__contact,
 .intro__note,
 .intro__nameplate,
 .intro__explore,
@@ -133,7 +133,6 @@
 }
 
 .intro__contact,
-.intro__work,
 .intro__explore {
   z-index: 3;
   display: inline-flex;
@@ -146,21 +145,8 @@
   text-decoration: none;
 }
 
-.intro__nav {
-  z-index: 3;
-  inset: 2% var(--edge) auto auto;
-  display: flex;
-  gap: 0.45rem;
-}
-
-.intro__work {
-  border: 1px solid var(--teal);
-  background: var(--cream);
-  color: var(--teal);
-  font-weight: 700;
-}
-
 .intro__contact {
+  inset: 2% var(--edge) auto auto;
   background: var(--teal);
   font-weight: 700;
 }

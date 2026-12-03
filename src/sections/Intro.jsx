@@ -18,10 +18,9 @@ export function Intro({ onExplore, onPrepareOpening, playOpening }) {
       {opening && <IntroOpening onPrepare={onPrepareOpening} onFinish={finishOpening} />}
       <div className="intro__foreground">
         <p className="intro__label">Personal Portfolio</p>
-        <nav className="intro__nav" aria-label="Portfolio sections">
-          <a className="intro__work" href="#featured-projects">Work</a>
+        {!opening && (
           <a className="intro__contact" href="#contact">Contact</a>
-        </nav>
+        )}
 
         <h1 className="intro__title" id="intro-title">
           <span className="intro__ideas">Ideas</span>{' '}
@@ -52,9 +51,11 @@ export function Intro({ onExplore, onPrepareOpening, playOpening }) {
           <span>4th Year BSCS Student - DLSL</span>
         </div>
 
-        <a className="intro__explore" href="#about" onClick={onExplore}>
-          Explore <span aria-hidden="true">↓</span>
-        </a>
+        {!opening && (
+          <a className="intro__explore" href="#about" onClick={onExplore}>
+            Explore <span aria-hidden="true">↓</span>
+          </a>
+        )}
       </div>
     </section>
   )
